@@ -128,25 +128,50 @@
     body::before {
       content: '';
       position: fixed;
-      inset: -12%;
+      inset: -10%;
       pointer-events: none;
       z-index: 0;
       background:
-        radial-gradient(circle at 24% 30%, var(--bg-orb-1) 0%, transparent 45%),
-        radial-gradient(circle at 76% 68%, var(--bg-orb-2) 0%, transparent 48%),
-        radial-gradient(circle at 50% 50%, transparent 45%, var(--bg-vignette) 100%);
-      filter: blur(28px);
-      animation: ambientAuroraDrift 22s ease-in-out infinite alternate;
+        radial-gradient(circle at 24% 30%, var(--bg-orb-1) 0%, transparent 52%),
+        radial-gradient(circle at 76% 68%, var(--bg-orb-2) 0%, transparent 55%),
+        radial-gradient(circle at 50% 50%, transparent 48%, var(--bg-vignette) 100%);
+      animation: ambientAuroraDrift 24s ease-in-out infinite alternate;
       will-change: transform;
     }
     @keyframes ambientAuroraDrift {
-      0% { transform: translate3d(-2%, -1.5%, 0) scale(1); }
-      50% { transform: translate3d(2%, 1.5%, 0) scale(1.04); }
-      100% { transform: translate3d(-1%, 2%, 0) scale(1.02); }
+      0% { transform: translate3d(-1.5%, -1%, 0) scale(1); }
+      50% { transform: translate3d(1.5%, 1%, 0) scale(1.03); }
+      100% { transform: translate3d(-1%, 1.5%, 0) scale(1.015); }
     }
     #app-root {
       position: relative;
       z-index: 1;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    button, a, [role="button"] {
+      touch-action: manipulation;
+    }
+    @media (max-width: 768px) {
+      html, body {
+        background-attachment: scroll;
+        -webkit-overflow-scrolling: touch;
+      }
+      body::before {
+        animation: none;
+        transform: none;
+        will-change: auto;
+      }
+      .glass-card {
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      }
+      input, textarea, select {
+        font-size: 16px !important;
+      }
+      .bday-cupid-card {
+        min-height: 460px;
+      }
     }
     .font-serif-display { font-family: 'Playfair Display', Georgia, serif; }
     .font-serif-editorial { font-family: 'Cormorant Garamond', Georgia, serif; }
@@ -1117,8 +1142,8 @@
         caseType: 'museum',
         recipientType: 'her',
         musicTrack: 'romantic',
-        herName: 'Ananya',
-        yourName: 'Aarav',
+        herName: '',
+        yourName: '',
         turningAge: '22',
         cakeFlavor: 'strawberry',
         nickname: '',
@@ -1240,7 +1265,7 @@
 
       function getPronouns() {
         if (gift.recipientType === 'him') {
-          return { obj: 'him', poss: 'his', Poss: 'His', subj: 'he', Subj: 'He', isAre: 'is', verbS: 's', dayLabel: "Boyfriend's Day", placeholder: 'e.g. Aarav', yourPlaceholder: 'e.g. Ananya' };
+          return { obj: 'him', poss: 'his', Poss: 'His', subj: 'he', Subj: 'He', isAre: 'is', verbS: 's', dayLabel: "Boyfriend's Day", placeholder: 'Enter his name', yourPlaceholder: 'Enter your name' };
         }
         if (gift.recipientType === 'them') {
           return { obj: 'them', poss: 'their', Poss: 'Their', subj: 'they', Subj: 'They', isAre: 'are', verbS: '', dayLabel: "Partner's Day", placeholder: 'e.g. Alex', yourPlaceholder: 'e.g. Sam' };
@@ -1249,9 +1274,9 @@
           return { obj: 'them', poss: 'their', Poss: 'Their', subj: 'they', Subj: 'They', isAre: 'are', verbS: '', dayLabel: 'Friendship Day', placeholder: 'e.g. Riya', yourPlaceholder: 'e.g. Kabir' };
         }
         if (gift.recipientType === 'sister') {
-          return { obj: 'her', poss: 'her', Poss: 'Her', subj: 'she', Subj: 'She', isAre: 'is', verbS: 's', dayLabel: "Sister's Day", placeholder: 'e.g. Meera', yourPlaceholder: 'e.g. Aarav' };
+          return { obj: 'her', poss: 'her', Poss: 'Her', subj: 'she', Subj: 'She', isAre: 'is', verbS: 's', dayLabel: "Sister's Day", placeholder: 'Enter her name', yourPlaceholder: 'Enter your name' };
         }
-        return { obj: 'her', poss: 'her', Poss: 'Her', subj: 'she', Subj: 'She', isAre: 'is', verbS: 's', dayLabel: "Girlfriend's Day", placeholder: 'e.g. Ananya', yourPlaceholder: 'e.g. Aarav' };
+        return { obj: 'her', poss: 'her', Poss: 'Her', subj: 'she', Subj: 'She', isAre: 'is', verbS: 's', dayLabel: "Girlfriend's Day", placeholder: 'Enter her name', yourPlaceholder: 'Enter your name' };
       }
 
       function getOccasionsList() {
@@ -1862,7 +1887,7 @@
         return OCCASION_GAMES[gift.caseType] || OCCASION_GAMES.museum;
       }
 
-      const DEFAULT_HOST_URL = 'https://gray-marlane-86.tiiny.site/';
+      const DEFAULT_HOST_URL = 'https://karankumar100807-bot.github.io/freesite/';
       let sharedGiftData = null;
       let customHostUrl = detectDefaultHostUrl();
       let generatedShareUrl = '';
@@ -1915,12 +1940,17 @@
       let newYearCount = 3;
       let festivalLit = [false, false, false, false, false];
       let apologyQStep = 0;
+      let apologyMood = '';
       let apologyReason = '';
       let apologyTreat = '';
       let apologyTodo = '';
       let apologyLastReaction = '';
       let apologyForgiven = false;
       let apologyNoClicks = 0;
+      let apologyReplyNote = '';
+      let apologyReplyChange = '';
+      let apologyReplyLink = '';
+      let apologyReplyBusy = false;
       let proposalBoxOpen = false;
       let proposalAccepted = false;
       let proposalNoClicks = 0;
@@ -2011,9 +2041,10 @@
 
         resize() {
           if (!this.canvas) return;
-          const dpr = Math.min(window.devicePixelRatio || 1, 2);
           this.w = window.innerWidth;
           this.h = window.innerHeight;
+          const isMobile = this.w < 768;
+          const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.35 : 2);
           this.canvas.width = Math.round(this.w * dpr);
           this.canvas.height = Math.round(this.h * dpr);
           if (this.ctx) this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -2022,7 +2053,10 @@
         seed() {
           this.particles = [];
           this.bokeh = [];
-          const count = Math.min(54, Math.max(26, Math.floor((window.innerWidth * window.innerHeight) / 28000)));
+          const isMobile = this.w < 768;
+          const count = isMobile
+            ? Math.min(24, Math.max(16, Math.floor((this.w * this.h) / 22000)))
+            : Math.min(54, Math.max(26, Math.floor((this.w * this.h) / 28000)));
           for (let i = 0; i < count; i++) {
             this.particles.push({
               x: Math.random() * this.w,
@@ -2034,13 +2068,14 @@
               accent: i % 3 === 0
             });
           }
-          for (let i = 0; i < 6; i++) {
+          const bokehCount = isMobile ? 3 : 6;
+          for (let i = 0; i < bokehCount; i++) {
             this.bokeh.push({
               x: Math.random() * this.w,
               y: Math.random() * this.h,
-              r: Math.min(this.w, this.h) * (0.14 + Math.random() * 0.16),
-              vx: (Math.random() - 0.5) * 0.16,
-              vy: (Math.random() - 0.5) * 0.14,
+              r: Math.min(this.w, this.h) * (0.16 + Math.random() * 0.14),
+              vx: (Math.random() - 0.5) * 0.14,
+              vy: (Math.random() - 0.5) * 0.12,
               phase: Math.random() * Math.PI * 2,
               accent: i % 2 === 0
             });
@@ -2177,7 +2212,7 @@
               ctx.fill();
             }
 
-            if (cType === 'museum' || isProposal) {
+            if (this.w >= 640 && (cType === 'museum' || isProposal)) {
               for (let j = i + 1; j < this.particles.length; j++) {
                 const q = this.particles[j];
                 const d = Math.hypot(p.x - q.x, p.y - q.y);
@@ -2790,9 +2825,45 @@
         if (sharedGiftData) return normalizeGift(sharedGiftData);
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
-          if (raw) return normalizeGift(JSON.parse(raw));
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.herName === 'Ananya') parsed.herName = '';
+            if (parsed && parsed.yourName === 'Aarav') parsed.yourName = '';
+            return normalizeGift(parsed);
+          }
         } catch (e) {}
         return normalizeGift(DEFAULT_STATE);
+      }
+
+      function ensureNamesEntered() {
+        const hasHer = !!(gift.herName && gift.herName.trim());
+        const hasYour = !!(gift.yourName && gift.yourName.trim());
+        if (hasHer && hasYour) return true;
+        builderStep = 1;
+        mode = 'builder';
+        renderFull();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        setTimeout(() => {
+          const target = document.getElementById(!hasHer ? 'inp-her-name' : 'inp-your-name');
+          if (target) target.focus();
+        }, 120);
+        showToast(!hasHer ? 'Please enter their name first ✨' : 'Please enter your name first ✨');
+        return false;
+      }
+
+      function clearAllAndRestart(toastMsg) {
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        gift = normalizeGift(DEFAULT_STATE);
+        builderStep = 1;
+        generatedShareUrl = '';
+        shareLinkNote = '';
+        shareLinkBusy = false;
+        showShareModal = false;
+        mode = 'builder';
+        resetVisitorState();
+        renderFull();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (toastMsg) showToast(toastMsg);
       }
 
       function normalizeGift(data) {
@@ -2918,8 +2989,9 @@
 
       function launchConfetti(count = 80) {
         if (typeof window.confetti === 'function') {
+          const safeCount = window.innerWidth < 768 ? Math.min(count, 55) : count;
           window.confetti({
-            particleCount: count,
+            particleCount: safeCount,
             spread: 72,
             origin: { y: 0.62 },
             colors: ['#E6BE73', '#E07A96', '#F8F0E5', '#B85266', '#FAD492']
@@ -2945,12 +3017,17 @@
         newYearCount = 3;
         festivalLit = [false, false, false, false, false];
         apologyQStep = 0;
+        apologyMood = '';
         apologyReason = '';
         apologyTreat = '';
         apologyTodo = '';
         apologyLastReaction = '';
         apologyForgiven = false;
         apologyNoClicks = 0;
+        apologyReplyNote = '';
+        apologyReplyChange = '';
+        apologyReplyLink = '';
+        apologyReplyBusy = false;
         proposalBoxOpen = false;
         proposalAccepted = false;
         proposalNoClicks = 0;
@@ -3496,6 +3573,29 @@
         return base + '#r=' + token;
       }
 
+      async function generateApologyReplyUrl(noteText, changeText) {
+        const base = getNormalizedHostUrl();
+        const payload = {
+          tp: 'apology',
+          f: (gift.herName || 'Your Special Someone').trim().slice(0, 60),
+          t: (gift.yourName || 'You').trim().slice(0, 60),
+          q: (gift.apologyLine || 'I messed up, and you mean too much to me not to make it right.').trim().slice(0, 140),
+          a: 'FORGIVEN',
+          md: (apologyMood || '').trim().slice(0, 80),
+          rs: (apologyReason || '').trim().slice(0, 320),
+          tr: (apologyTreat || '').trim().slice(0, 80),
+          m: (noteText || '').trim().slice(0, 500),
+          c: (changeText || apologyTodo || '').trim().slice(0, 500),
+          th: gift.theme || 'midnight',
+          at: new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })
+        };
+        try {
+          localStorage.setItem('ourmoments_apology_reply_v1', JSON.stringify(payload));
+        } catch (e) {}
+        const token = await compressStringForUrl(JSON.stringify(payload));
+        return base + '#r=' + token;
+      }
+
       async function decodeProposalReplyFromHash(hashStr) {
         if (!hashStr) return null;
         const match = hashStr.match(/#(?:r|reply)=([^&]+)/);
@@ -3507,10 +3607,14 @@
           const parsed = JSON.parse(jsonStr);
           if (!parsed || typeof parsed !== 'object') return null;
           return {
+            type: parsed.tp === 'apology' ? 'apology' : 'proposal',
             from: parsed.f || 'Your Special Someone',
             to: parsed.t || 'You',
-            question: parsed.q || 'Will you be mine, today and always?',
-            answer: parsed.a || 'YES',
+            question: parsed.q || (parsed.tp === 'apology' ? 'Will you forgive me?' : 'Will you be mine, today and always?'),
+            answer: parsed.a || (parsed.tp === 'apology' ? 'FORGIVEN' : 'YES'),
+            mood: parsed.md || '',
+            reason: parsed.rs || '',
+            treat: parsed.tr || '',
             message: parsed.m || '',
             changeRequest: parsed.c || '',
             theme: parsed.th || 'midnight',
@@ -3523,6 +3627,7 @@
 
       async function handleCreateShareLink(triggerNativeShare) {
         if (shareLinkBusy) return;
+        if (!ensureNamesEntered()) return;
         shareLinkBusy = true;
         renderFull();
         try {
@@ -3530,7 +3635,6 @@
           generatedShareUrl = url;
           shareLinkNote = note;
           shareLinkBusy = false;
-          renderFull();
 
           if (triggerNativeShare && navigator.share) {
             const caseObj = CASE_EXPERIENCES.find((c) => c.id === gift.caseType) || CASE_EXPERIENCES[0];
@@ -3540,13 +3644,17 @@
                 text: getSweetInviteLine(),
                 url: generatedShareUrl
               });
-              showToast('Gift link shared!');
+              clearAllAndRestart('Gift link shared! Everything cleared to start fresh ✨');
               return;
             } catch (err) {
-              if (err && err.name === 'AbortError') return;
+              if (err && err.name === 'AbortError') {
+                renderFull();
+                return;
+              }
             }
           }
-          copyTextToClipboard(generatedShareUrl, 'Shareable gift link copied!');
+          copyTextToClipboard(generatedShareUrl);
+          clearAllAndRestart('Shareable gift link copied! Everything cleared to start fresh ✨');
         } catch (e) {
           shareLinkBusy = false;
           renderFull();
@@ -3569,6 +3677,7 @@
       }
 
       async function copySweetInviteText() {
+        if (!ensureNamesEntered()) return;
         let linkToInclude = generatedShareUrl;
         if (!linkToInclude) {
           try {
@@ -3576,16 +3685,17 @@
             generatedShareUrl = res.url;
             shareLinkNote = res.note;
             linkToInclude = res.url;
-            renderFull();
           } catch (e) {}
         }
         const msg = linkToInclude ? `${getSweetInviteLine()}
 
 ${linkToInclude}` : getSweetInviteLine();
-        copyTextToClipboard(msg, 'Sweet message + gift link copied!');
+        copyTextToClipboard(msg);
+        clearAllAndRestart('Message + gift link copied! Everything cleared to start fresh ✨');
       }
 
       function downloadStandaloneGift() {
+        if (!ensureNamesEntered()) return;
         const styles = document.getElementById('app-styles').textContent;
         const scriptEl = document.getElementById('app-script');
         let scriptText = scriptEl.textContent;
@@ -3629,7 +3739,7 @@ ${linkToInclude}` : getSweetInviteLine();
         a.click();
         document.body.removeChild(a);
         setTimeout(() => URL.revokeObjectURL(url), 2000);
-        showToast('Gift file downloaded! Ready to send.');
+        clearAllAndRestart('Gift file downloaded! Everything cleared to start fresh ✨');
       }
 
       // High-res PNG Keepsake Poster WITH her unique generated star constellation!
@@ -4660,6 +4770,9 @@ ${linkToInclude}` : getSweetInviteLine();
                 <button type="button" id="btn-copy-wa-msg" class="btn-ghost px-4 py-3 rounded-full text-sm font-medium flex items-center justify-center gap-1.5">
                   <span>💬</span><span>Copy Message + Link</span>
                 </button>
+                <button type="button" id="btn-clear-restart" class="btn-ghost px-4 py-3 rounded-full text-sm font-medium flex items-center justify-center gap-1.5">
+                  <span>🔄</span><span>Clear &amp; Start Again</span>
+                </button>
               </div>
 
               ${
@@ -4683,7 +4796,7 @@ ${linkToInclude}` : getSweetInviteLine();
               <div class="pt-2 border-t space-y-2.5" style="border-color: var(--border);">
                 <div class="flex flex-col sm:flex-row sm:items-center gap-2 text-left">
                   <label for="inp-host-url" class="text-[11px] font-medium text-muted shrink-0">Your hosted site URL:</label>
-                  <input id="inp-host-url" type="url" value="${escapeHtml(customHostUrl)}" placeholder="https://gray-marlane-86.tiiny.site/" class="input-field flex-1 px-3 py-1.5 rounded-lg text-xs" />
+                  <input id="inp-host-url" type="url" value="${escapeHtml(customHostUrl)}" placeholder="https://karankumar100807-bot.github.io/freesite/" class="input-field flex-1 px-3 py-1.5 rounded-lg text-xs" />
                 </div>
                 <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
                   <button type="button" id="btn-download-gift" class="btn-ghost px-4 py-2.5 rounded-full text-xs sm:text-sm font-medium flex items-center justify-center gap-1.5">
@@ -4805,16 +4918,40 @@ ${linkToInclude}` : getSweetInviteLine();
             `;
           }
 
-          if (gift.caseType === 'birthday') {
+          if (gift.caseType === 'birthday' || gift.caseType === 'proposal' || gift.caseType === 'apology') {
+            const cupidSubtitle =
+              gift.caseType === 'proposal'
+                ? 'my heart belongs to you'
+                : gift.caseType === 'apology'
+                ? 'from the bottom of my heart'
+                : 'a little something, for you';
+            const cupidEyebrow =
+              gift.caseType === 'proposal'
+                ? `A Question For${gift.herName ? ' <span class="font-semibold">' + escapeHtml(gift.herName) + '</span>' : ' You'} · 💍`
+                : gift.caseType === 'apology'
+                ? `I’m Truly Sorry${gift.herName ? ', <span class="font-semibold">' + escapeHtml(gift.herName) + '</span>' : ''} · 🕊️`
+                : `Happy Birthday${gift.herName ? ', <span class="font-semibold">' + escapeHtml(gift.herName) + '</span>' : ''}${gift.turningAge ? ' · ' + escapeHtml(gift.turningAge) : ''}`;
+            const cupidHitTitle =
+              gift.caseType === 'proposal'
+                ? 'Right to My Heart! 💍'
+                : gift.caseType === 'apology'
+                ? 'Peace & Love! 🕊️'
+                : 'Happy Birthday! 🎉';
+            const cupidHitSub =
+              gift.caseType === 'proposal'
+                ? 'Opening your special surprise…'
+                : gift.caseType === 'apology'
+                ? 'Opening my heart to you…'
+                : 'Opening your celebration…';
             return `
               <div class="text-center space-y-3">
-                <div id="bday-cupid-stage" class="bday-cupid-card mx-auto" role="application" aria-label="Pull and release the bow to shoot the pink heart and start the birthday surprise">
+                <div id="bday-cupid-stage" class="bday-cupid-card mx-auto" role="application" aria-label="Pull and release the bow to shoot the heart balloon and begin">
                   <div class="bday-cupid-halo"></div>
 
                   <div class="relative z-10 pt-8 px-6 text-center pointer-events-none">
-                    <div class="bday-cupid-subtitle text-xl sm:text-2xl">a little something, for you</div>
-                    <div class="text-[11px] uppercase tracking-[0.22em] mt-1 font-medium" style="color: rgba(154, 95, 106, 0.8);">
-                      Happy Birthday${gift.herName ? ', <span class="font-semibold">' + escapeHtml(gift.herName) + '</span>' : ''}${gift.turningAge ? ' · ' + escapeHtml(gift.turningAge) : ''}
+                    <div class="bday-cupid-subtitle text-xl sm:text-2xl">${cupidSubtitle}</div>
+                    <div class="text-[11px] uppercase tracking-[0.22em] mt-1 font-medium" style="color: rgba(154, 95, 106, 0.85);">
+                      ${cupidEyebrow}
                     </div>
                     ${(() => {
                       const cd = getNextOccasionCountdown();
@@ -4850,8 +4987,8 @@ ${linkToInclude}` : getSweetInviteLine();
                   </div>
 
                   <div id="bday-hit-banner" class="absolute left-1/2 top-[30%] -translate-x-1/2 -translate-y-1/2 text-center pointer-events-none opacity-0 transition-all duration-300 z-20">
-                    <div class="font-serif-display text-2xl sm:text-3xl font-semibold" style="color: #B82A5E;">Happy Birthday! 🎉</div>
-                    <div class="text-xs mt-1 font-medium" style="color: #8C4A58;">Opening your celebration…</div>
+                    <div class="font-serif-display text-2xl sm:text-3xl font-semibold" style="color: #B82A5E;">${cupidHitTitle}</div>
+                    <div class="text-xs mt-1 font-medium" style="color: #8C4A58;">${cupidHitSub}</div>
                   </div>
 
                   <div id="bday-bow-rig" class="absolute pointer-events-none z-20" style="left: 27%; top: 73%; width: 132px; height: 132px; transform: translate(-50%, -50%) rotate(22deg); transform-origin: 50% 50%;">
@@ -5935,9 +6072,65 @@ ${linkToInclude}` : getSweetInviteLine();
                     </button>
                   </div>
 
-                  <div id="apology-forgiven-banner" class="${apologyForgiven ? 'stamp-slam' : 'hidden'}">
+                  <div id="apology-forgiven-banner" class="${apologyForgiven ? 'stamp-slam' : 'hidden'} space-y-5">
                     <div class="inline-flex items-center gap-2 px-5 py-2 rounded-full text-xs font-semibold uppercase tracking-widest border-2" style="background: var(--accent-soft); border-color: var(--accent); color: var(--accent);">
                       <span>🌸</span><span>Peace Restored · Forgiven!</span>
+                    </div>
+
+                    <div class="elevated-box rounded-2xl p-4 sm:p-5 text-left space-y-3.5 border" style="border-color: var(--border);">
+                      <div class="space-y-1">
+                        <div class="text-[11px] uppercase tracking-[0.18em] text-gold font-semibold">💌 Send Your Reply Back to ${escapeHtml(gift.yourName || 'Them')}</div>
+                        <p class="text-xs text-muted">Everything you shared above is recorded. Add any message and tell ${escapeHtml(gift.yourName || 'them')} what they can change or do to make you happier — we’ll turn it into a short link to send back.</p>
+                      </div>
+
+                      <div>
+                        <label class="block text-[11px] font-semibold uppercase tracking-wider text-muted mb-1" for="apology-reply-note">Your message back (optional)</label>
+                        <textarea id="apology-reply-note" rows="2" maxlength="500" placeholder="Write anything you want them to know…" class="input-field w-full px-3.5 py-2.5 rounded-xl text-sm resize-none">${escapeHtml(apologyReplyNote)}</textarea>
+                      </div>
+
+                      <div class="space-y-2">
+                        <label class="block text-[11px] font-semibold uppercase tracking-wider text-muted" for="apology-reply-change">What can ${escapeHtml(gift.yourName || 'they')} change or do to make you happier?</label>
+                        <div class="flex flex-wrap gap-1.5">
+                          ${[
+                            'Listen patiently without getting defensive',
+                            'Communicate honestly instead of going quiet',
+                            'More quality time & real effort',
+                            'Say sorry quickly & mean it'
+                          ]
+                            .map(
+                              (chip) => `<button type="button" data-apology-change-chip="${escapeHtml(chip)}" class="btn-ghost px-2.5 py-1 rounded-full text-[11px] font-medium">+ ${escapeHtml(chip)}</button>`
+                            )
+                            .join('')}
+                        </div>
+                        <textarea id="apology-reply-change" rows="2" maxlength="500" placeholder="One habit, change, or gesture that would make you happiest…" class="input-field w-full px-3.5 py-2.5 rounded-xl text-sm resize-none">${escapeHtml(apologyReplyChange || apologyTodo)}</textarea>
+                      </div>
+
+                      <div class="flex flex-wrap gap-2 pt-1">
+                        <button type="button" id="btn-create-apology-reply-link" class="btn-primary flex-1 px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold" ${apologyReplyBusy ? 'disabled' : ''}>
+                          ${apologyReplyBusy ? '⏳ Creating Link…' : (apologyReplyLink ? '🔗 Update & Copy Reply Link' : '🔗 Create & Copy Reply Link')}
+                        </button>
+                        <button type="button" id="btn-share-apology-reply" class="btn-ghost px-4 py-2.5 rounded-full text-xs sm:text-sm font-medium">
+                          📤 Send Back
+                        </button>
+                      </div>
+
+                      ${
+                        apologyReplyLink
+                          ? `
+                            <div class="rounded-xl p-3 space-y-1.5 border" style="background: var(--bg-main); border-color: var(--gold);">
+                              <div class="flex items-center justify-between gap-2 text-[11px]">
+                                <span class="font-semibold text-gold">Short Reply Link (${apologyReplyLink.length} chars)</span>
+                                <div class="flex items-center gap-3">
+                                  <button type="button" id="btn-preview-apology-reply" class="underline text-gold font-semibold">👁️ Preview</button>
+                                  <button type="button" id="btn-copy-apology-reply-again" class="underline text-accent font-semibold">Copy</button>
+                                </div>
+                              </div>
+                              <input id="inp-apology-reply-url" type="text" readonly value="${escapeHtml(apologyReplyLink)}" class="input-field w-full px-2.5 py-1.5 rounded-lg text-[11px] font-mono" />
+                              <p class="text-[11px] text-muted">Send this link back to ${escapeHtml(gift.yourName || 'them')} so they can read everything you wrote and what will make you happiest.</p>
+                            </div>
+                          `
+                          : ''
+                      }
                     </div>
                   </div>
                 </div>
@@ -6033,7 +6226,10 @@ ${linkToInclude}` : getSweetInviteLine();
                                     <div class="rounded-xl p-3 space-y-1.5 border" style="background: var(--bg-main); border-color: var(--gold);">
                                       <div class="flex items-center justify-between gap-2 text-[11px]">
                                         <span class="font-semibold text-gold">Short Reply Link (${proposalReplyLink.length} chars)</span>
-                                        <button type="button" id="btn-copy-proposal-reply-again" class="underline text-accent font-semibold">Copy</button>
+                                        <div class="flex items-center gap-3">
+                                          <button type="button" id="btn-preview-proposal-reply" class="underline text-gold font-semibold">👁️ Preview</button>
+                                          <button type="button" id="btn-copy-proposal-reply-again" class="underline text-accent font-semibold">Copy</button>
+                                        </div>
                                       </div>
                                       <input id="inp-proposal-reply-url" type="text" readonly value="${escapeHtml(proposalReplyLink)}" class="input-field w-full px-2.5 py-1.5 rounded-lg text-[11px] font-mono" />
                                       <p class="text-[11px] text-muted">Send this link back to ${escapeHtml(gift.yourName || 'them')} so they can read your message and what will make you happiest.</p>
@@ -6827,6 +7023,7 @@ ${linkToInclude}` : getSweetInviteLine();
         }
         if (byId('btn-download-gift')) byId('btn-download-gift').addEventListener('click', downloadStandaloneGift);
         if (byId('btn-copy-wa-msg')) byId('btn-copy-wa-msg').addEventListener('click', copySweetInviteText);
+        if (byId('btn-clear-restart')) byId('btn-clear-restart').addEventListener('click', () => clearAllAndRestart('Everything cleared! Ready to create a new gift ✨'));
         if (byId('btn-open-share-guide')) byId('btn-open-share-guide').addEventListener('click', () => { showShareModal = true; renderFull(); });
         if (byId('btn-close-share')) byId('btn-close-share').addEventListener('click', () => { showShareModal = false; renderFull(); });
         if (byId('share-modal-backdrop')) {
@@ -6867,7 +7064,7 @@ ${linkToInclude}` : getSweetInviteLine();
             }, 1000);
           }
           const bdayStage = byId('bday-cupid-stage');
-          if (gift.caseType === 'birthday' && bdayStage && !ribbonPulled) {
+          if ((gift.caseType === 'birthday' || gift.caseType === 'proposal' || gift.caseType === 'apology') && bdayStage && !ribbonPulled) {
             const bowRig = byId('bday-bow-rig');
             const bowString = byId('bday-bow-string');
             const nockedArrow = byId('bday-nocked-arrow');
@@ -6943,7 +7140,7 @@ ${linkToInclude}` : getSweetInviteLine();
               arrowInFlight = true;
               ribbonPulled = true;
               if (gift.musicEnabled) SoundEngine.startTrack(gift.musicTrack, false);
-              SoundEngine.playChime(698.46, 0.22, 0.06);
+              SoundEngine.playChime(698.46, 0.22, 0.16);
 
               const { bowX, bowY, heartX, heartY } = getCenters();
               const targetDeg = Math.atan2(heartY - bowY, heartX - bowX) * (180 / Math.PI) + 90;
@@ -7792,7 +7989,7 @@ ${linkToInclude}` : getSweetInviteLine();
               bowEl.style.transform = `rotate(${Math.max(-75, Math.min(75, angleDeg + 90))}deg) scale(1.12)`;
               setTimeout(() => { bowEl.style.transform = `rotate(${Math.max(-75, Math.min(75, angleDeg + 90))}deg)`; }, 160);
 
-              SoundEngine.playChime(698.46, 0.16, 0.045);
+              SoundEngine.playChime(698.46, 0.16, 0.15);
 
               const arrow = document.createElement('div');
               arrow.className = 'balloon-arrow-projectile';
@@ -7934,6 +8131,7 @@ ${linkToInclude}` : getSweetInviteLine();
                 const react = btn.getAttribute('data-opt-react') || '';
                 const label = btn.getAttribute('data-opt-label') || '';
                 const isTreat = btn.getAttribute('data-is-treat') === '1';
+                if (apologyQStep === 0 && label) apologyMood = label;
                 if (isTreat && label) apologyTreat = label;
                 apologyLastReaction = react;
                 apologyQStep++;
@@ -7989,6 +8187,7 @@ ${linkToInclude}` : getSweetInviteLine();
               byId('btn-apology-todo-next').addEventListener('click', () => {
                 const ta = byId('inp-apology-todo');
                 if (ta) apologyTodo = ta.value.trim();
+                if (apologyTodo && !apologyReplyChange) apologyReplyChange = apologyTodo;
                 apologyLastReaction = apologyTodo
                   ? 'I hear you completely — I’m locking this in and I will actually do it. 🤝'
                   : 'Got it — I’ll still keep showing up and doing my best for you.';
@@ -8116,6 +8315,91 @@ ${linkToInclude}` : getSweetInviteLine();
                 });
               }
             }
+            if (byId('apology-reply-note')) {
+              byId('apology-reply-note').addEventListener('input', (e) => {
+                apologyReplyNote = e.target.value;
+              });
+            }
+            if (byId('apology-reply-change')) {
+              byId('apology-reply-change').addEventListener('input', (e) => {
+                apologyReplyChange = e.target.value;
+              });
+            }
+            document.querySelectorAll('[data-apology-change-chip]').forEach((chipBtn) => {
+              chipBtn.addEventListener('click', () => {
+                const val = chipBtn.getAttribute('data-apology-change-chip') || '';
+                const ta = byId('apology-reply-change');
+                const current = (apologyReplyChange || apologyTodo || '').trim();
+                apologyReplyChange = current ? (current.includes(val) ? current : current + '; ' + val) : val;
+                if (ta) ta.value = apologyReplyChange;
+                SoundEngine.playChime(659.25, 0.25, 0.1);
+              });
+            });
+            const createApologyReplyLink = async (triggerShare) => {
+              if (apologyReplyBusy) return;
+              const noteVal = (apologyReplyNote || '').trim();
+              const changeVal = (apologyReplyChange || apologyTodo || '').trim();
+              if (!noteVal && !changeVal && !apologyReason && !apologyTreat) {
+                showToast('Write a quick note or something they can change first 💌');
+                return;
+              }
+              apologyReplyBusy = true;
+              renderVisitorStageIntoSlot();
+              try {
+                apologyReplyLink = await generateApologyReplyUrl(noteVal, changeVal);
+                apologyReplyBusy = false;
+                renderVisitorStageIntoSlot();
+                const senderName = gift.yourName || 'them';
+                const shareText = `🕊️ I replied to your apology! Open this link to read my thoughts and what would make me happiest: ${apologyReplyLink}`;
+                if (triggerShare && navigator.share) {
+                  try {
+                    await navigator.share({
+                      title: `Apology Reply from ${gift.herName || 'Me'} 🕊️`,
+                      text: `🕊️ I replied to your apology! Open this link to read my note:`,
+                      url: apologyReplyLink
+                    });
+                    showToast('Reply link shared! 💌');
+                    return;
+                  } catch (err) {
+                    if (err && err.name === 'AbortError') return;
+                  }
+                }
+                copyTextToClipboard(triggerShare ? shareText : apologyReplyLink);
+                showToast(triggerShare ? `Message + link copied! Send it to ${senderName} 💌` : `Reply link copied! Send it to ${senderName} 💌`);
+              } catch (e) {
+                apologyReplyBusy = false;
+                renderVisitorStageIntoSlot();
+                showToast('Could not build reply link. Please try again.');
+              }
+            };
+            if (byId('btn-create-apology-reply-link')) {
+              byId('btn-create-apology-reply-link').addEventListener('click', () => createApologyReplyLink(false));
+            }
+            if (byId('btn-share-apology-reply')) {
+              byId('btn-share-apology-reply').addEventListener('click', () => createApologyReplyLink(true));
+            }
+            if (byId('btn-preview-apology-reply')) {
+              byId('btn-preview-apology-reply').addEventListener('click', async () => {
+                if (!apologyReplyLink) return;
+                const hashIdx = apologyReplyLink.indexOf('#');
+                if (hashIdx === -1) return;
+                const decoded = await decodeProposalReplyFromHash(apologyReplyLink.slice(hashIdx));
+                if (decoded) {
+                  proposalReplyViewData = decoded;
+                  mode = 'reply';
+                  renderFull();
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+              });
+            }
+            if (byId('btn-copy-apology-reply-again')) {
+              byId('btn-copy-apology-reply-again').addEventListener('click', () => {
+                if (apologyReplyLink) {
+                  copyTextToClipboard(apologyReplyLink);
+                  showToast('Reply link copied! 💌');
+                }
+              });
+            }
             if (byId('btn-to-finale')) byId('btn-to-finale').addEventListener('click', () => goToVisitorStage(7));
           } else if (gift.caseType === 'proposal') {
             if (byId('btn-open-ring-box')) {
@@ -8202,6 +8486,20 @@ ${linkToInclude}` : getSweetInviteLine();
             }
             if (byId('btn-share-proposal-reply')) {
               byId('btn-share-proposal-reply').addEventListener('click', () => createReplyLink(true));
+            }
+            if (byId('btn-preview-proposal-reply')) {
+              byId('btn-preview-proposal-reply').addEventListener('click', async () => {
+                if (!proposalReplyLink) return;
+                const hashIdx = proposalReplyLink.indexOf('#');
+                if (hashIdx === -1) return;
+                const decoded = await decodeProposalReplyFromHash(proposalReplyLink.slice(hashIdx));
+                if (decoded) {
+                  proposalReplyViewData = decoded;
+                  mode = 'reply';
+                  renderFull();
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+              });
             }
             if (byId('btn-copy-proposal-reply-again')) {
               byId('btn-copy-proposal-reply-again').addEventListener('click', () => {
@@ -8370,30 +8668,57 @@ ${linkToInclude}` : getSweetInviteLine();
 
       function renderProposalReplyView() {
         const d = proposalReplyViewData || {
+          type: 'proposal',
           from: 'Your Special Someone',
           to: 'You',
           question: 'Will you be mine, today and always?',
           answer: 'YES',
+          mood: '',
+          reason: '',
+          treat: '',
           message: '',
           changeRequest: '',
           date: ''
         };
+        const isApology = d.type === 'apology';
         return `
           <div class="min-h-screen flex items-center justify-center px-4 py-10">
             <div class="glass-card gold-frame rounded-[2rem] max-w-lg w-full p-6 sm:p-9 text-center space-y-6 stage-enter">
               <div class="space-y-2">
-                <div class="w-20 h-20 mx-auto rounded-full flex items-center justify-center border-2 text-3xl shadow-xl gentle-float" style="background: radial-gradient(circle, rgba(224,122,150,0.35), rgba(230,190,115,0.12) 72%); border-color: var(--gold);">💌</div>
+                <div class="w-20 h-20 mx-auto rounded-full flex items-center justify-center border-2 text-3xl shadow-xl gentle-float" style="background: radial-gradient(circle, rgba(224,122,150,0.35), rgba(230,190,115,0.12) 72%); border-color: var(--gold);">${isApology ? '🕊️' : '💌'}</div>
                 <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[11px] font-semibold uppercase tracking-widest border" style="background: var(--accent-soft); border-color: var(--accent); color: var(--accent);">
-                  <span>💍</span><span>${escapeHtml(d.from)} said ${escapeHtml(d.answer || 'YES')}!</span>
+                  <span>${isApology ? '🌸' : '💍'}</span><span>${isApology ? `${escapeHtml(d.from)} Forgave You!` : `${escapeHtml(d.from)} said ${escapeHtml(d.answer || 'YES')}!`}</span>
                 </div>
-                <h1 class="font-serif-display text-3xl sm:text-4xl font-semibold leading-tight">A Reply for ${escapeHtml(d.to)}</h1>
+                <h1 class="font-serif-display text-3xl sm:text-4xl font-semibold leading-tight">${isApology ? `Apology Reply for ${escapeHtml(d.to)}` : `A Reply for ${escapeHtml(d.to)}`}</h1>
                 ${d.date ? `<p class="text-xs text-muted">${escapeHtml(d.date)}</p>` : ''}
               </div>
 
               <div class="elevated-box rounded-2xl p-4 text-center border" style="border-color: var(--border);">
-                <div class="text-[10px] uppercase tracking-[0.2em] text-muted mb-1">In response to</div>
+                <div class="text-[10px] uppercase tracking-[0.2em] text-muted mb-1">${isApology ? 'In response to your apology' : 'In response to'}</div>
                 <div class="font-serif-editorial italic text-lg text-gold">“${escapeHtml(d.question)}”</div>
               </div>
+
+              ${
+                isApology && (d.mood || d.treat)
+                  ? `
+                    <div class="flex flex-wrap items-center justify-center gap-2">
+                      ${d.mood ? `<span class="px-3 py-1 rounded-full text-xs border" style="background: var(--bg-elevated); border-color: var(--border);">Mood: ${escapeHtml(d.mood)}</span>` : ''}
+                      ${d.treat ? `<span class="px-3 py-1 rounded-full text-xs border" style="background: var(--bg-elevated); border-color: var(--gold); color: var(--gold);">Peace offering: ${escapeHtml(d.treat)}</span>` : ''}
+                    </div>
+                  `
+                  : ''
+              }
+
+              ${
+                isApology && d.reason
+                  ? `
+                    <div class="elevated-box rounded-2xl p-5 text-left space-y-2 border" style="border-color: var(--border);">
+                      <div class="text-[11px] uppercase tracking-[0.18em] text-gold font-semibold">💬 What hurt or upset ${escapeHtml(d.from)}</div>
+                      <p class="text-sm sm:text-base leading-relaxed whitespace-pre-wrap">${escapeHtml(d.reason)}</p>
+                    </div>
+                  `
+                  : ''
+              }
 
               ${
                 d.message
@@ -8435,8 +8760,14 @@ ${linkToInclude}` : getSweetInviteLine();
         if (copyBtn && proposalReplyViewData) {
           copyBtn.addEventListener('click', () => {
             const d = proposalReplyViewData;
+            const isApology = d.type === 'apology';
             const summary = [
-              `💍 Proposal Reply from ${d.from} to ${d.to} (${d.answer || 'YES'})`,
+              isApology
+                ? `🕊️ Apology Reply from ${d.from} to ${d.to} (Forgiven)`
+                : `💍 Proposal Reply from ${d.from} to ${d.to} (${d.answer || 'YES'})`,
+              d.mood ? `How they felt: ${d.mood}` : '',
+              d.reason ? `What upset them: ${d.reason}` : '',
+              d.treat ? `Peace offering owed: ${d.treat}` : '',
               d.message ? `Message: ${d.message}` : '',
               d.changeRequest ? `What to change/do to make them happier: ${d.changeRequest}` : ''
             ].filter(Boolean).join('\n\n');
@@ -8524,7 +8855,8 @@ ${linkToInclude}` : getSweetInviteLine();
       document.addEventListener('pointerdown', (e) => {
         if (mode !== 'visitor' || prefersReducedMotion()) return;
         const colors = ['#E6BE73', '#F8E7C0', '#F48FB1', '#FFF6DF'];
-        for (let i = 0; i < 6; i++) {
+        const count = window.innerWidth < 768 ? 3 : 6;
+        for (let i = 0; i < count; i++) {
           const s = document.createElement('span');
           s.className = 'tap-sparkle';
           const angle = (Math.PI * 2 * i) / 6 + (Math.random() - 0.5) * 0.45;
