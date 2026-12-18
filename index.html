@@ -148,8 +148,15 @@
       z-index: 1;
       padding-bottom: env(safe-area-inset-bottom, 0px);
     }
+    html {
+      scroll-behavior: smooth;
+    }
     button, a, [role="button"] {
       touch-action: manipulation;
+    }
+    button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
     }
     @media (max-width: 768px) {
       html, body {
@@ -2016,7 +2023,14 @@
           if (!this.canvas) return;
           this.ctx = this.canvas.getContext('2d');
           this.resize();
-          window.addEventListener('resize', () => this.resize());
+          let resizeTimer = null;
+          window.addEventListener('resize', () => {
+            if (resizeTimer) clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => {
+              this.resize();
+              this.seed();
+            }, 140);
+          }, { passive: true });
           window.addEventListener('pointermove', (e) => {
             this.pointer.x = e.clientX;
             this.pointer.y = e.clientY;
@@ -2824,13 +2838,9 @@
         if (LOCKED_GIFT_DATA) return normalizeGift(LOCKED_GIFT_DATA);
         if (sharedGiftData) return normalizeGift(sharedGiftData);
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (parsed && parsed.herName === 'Ananya') parsed.herName = '';
-            if (parsed && parsed.yourName === 'Aarav') parsed.yourName = '';
-            return normalizeGift(parsed);
-          }
+          localStorage.removeItem(STORAGE_KEY);
+          localStorage.removeItem('museum_of_us_draft_v2');
+          localStorage.removeItem('museum_of_us_draft_v1');
         } catch (e) {}
         return normalizeGift(DEFAULT_STATE);
       }
@@ -2887,7 +2897,6 @@
         if (isLockedMode()) return;
         generatedShareUrl = '';
         shareLinkNote = '';
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(gift)); } catch (e) {}
       }
 
       function applyTheme() {
@@ -4249,17 +4258,17 @@ ${linkToInclude}` : getSweetInviteLine();
               <div class="grid sm:grid-cols-2 gap-4">
                 <div>
                   <label class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5" for="inp-her-name">${gift.caseType === 'birthday' ? "Birthday star's name" : `${getPronouns().Poss} name`}</label>
-                  <input id="inp-her-name" type="text" maxlength="32" value="${escapeHtml(gift.herName)}" placeholder="${getPronouns().placeholder}" class="input-field w-full px-4 py-3 rounded-xl text-sm" />
+                  <input id="inp-her-name" type="text" autocomplete="off" maxlength="32" value="${escapeHtml(gift.herName)}" placeholder="${getPronouns().placeholder}" class="input-field w-full px-4 py-3 rounded-xl text-sm" />
                 </div>
                 <div>
                   <label class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5" for="inp-your-name">${gift.caseType === 'birthday' ? 'Your name (letter sign-off only)' : 'Your name'}</label>
-                  <input id="inp-your-name" type="text" maxlength="32" value="${escapeHtml(gift.yourName)}" placeholder="${getPronouns().yourPlaceholder}" class="input-field w-full px-4 py-3 rounded-xl text-sm" />
+                  <input id="inp-your-name" type="text" autocomplete="off" maxlength="32" value="${escapeHtml(gift.yourName)}" placeholder="${getPronouns().yourPlaceholder}" class="input-field w-full px-4 py-3 rounded-xl text-sm" />
                 </div>
               </div>
 
               <div>
                 <label class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5" for="inp-nickname">Sweet nickname or pet name (optional)</label>
-                <input id="inp-nickname" type="text" maxlength="28" value="${escapeHtml(gift.nickname || '')}" placeholder="e.g. Sunshine, Panda, Bestie, Babe..." class="input-field w-full px-4 py-2.5 rounded-xl text-sm" />
+                <input id="inp-nickname" type="text" autocomplete="off" maxlength="28" value="${escapeHtml(gift.nickname || '')}" placeholder="e.g. Sunshine, Panda, Bestie, Babe..." class="input-field w-full px-4 py-2.5 rounded-xl text-sm" />
               </div>
 
               ${
@@ -8842,12 +8851,17 @@ ${linkToInclude}` : getSweetInviteLine();
       }
       setTimeout(dismissAppSplash, 1600);
 
+      let scrollBarRaf = null;
       const updateBuilderScrollBar = () => {
-        const bar = document.getElementById('builder-scroll-progress');
-        if (!bar || mode !== 'builder') return;
-        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-        const pct = Math.min(100, Math.max(0, (window.scrollY / maxScroll) * 100));
-        bar.style.width = pct.toFixed(1) + '%';
+        if (scrollBarRaf) return;
+        scrollBarRaf = requestAnimationFrame(() => {
+          scrollBarRaf = null;
+          const bar = document.getElementById('builder-scroll-progress');
+          if (!bar || mode !== 'builder') return;
+          const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+          const pct = Math.min(100, Math.max(0, (window.scrollY / maxScroll) * 100));
+          bar.style.width = pct.toFixed(1) + '%';
+        });
       };
       window.addEventListener('scroll', updateBuilderScrollBar, { passive: true });
       window.addEventListener('resize', updateBuilderScrollBar, { passive: true });
