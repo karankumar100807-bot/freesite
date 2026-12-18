@@ -13,9 +13,13 @@
   <style id="app-styles">
     :root {
       color-scheme: light;
-      --bg-main: #FAF4EC;
-      --bg-grad-a: #FFF9F2;
-      --bg-grad-b: #F2E2D4;
+      --bg-main: #FBF4EB;
+      --bg-grad-a: #FFFBF6;
+      --bg-grad-b: #EFE0D1;
+      --bg-orb-1: rgba(212, 154, 170, 0.28);
+      --bg-orb-2: rgba(228, 186, 118, 0.26);
+      --bg-orb-3: rgba(184, 82, 102, 0.12);
+      --bg-vignette: rgba(120, 82, 62, 0.08);
       --bg-surface: rgba(255, 253, 250, 0.86);
       --bg-elevated: rgba(244, 233, 222, 0.78);
       --text-main: #241815;
@@ -33,9 +37,13 @@
     }
     [data-theme="midnight"] {
       color-scheme: dark;
-      --bg-main: #0D0A14;
-      --bg-grad-a: #161024;
-      --bg-grad-b: #08060D;
+      --bg-main: #0B0814;
+      --bg-grad-a: #1C1232;
+      --bg-grad-b: #06040B;
+      --bg-orb-1: rgba(140, 74, 184, 0.30);
+      --bg-orb-2: rgba(224, 122, 150, 0.22);
+      --bg-orb-3: rgba(230, 190, 115, 0.16);
+      --bg-vignette: rgba(4, 2, 10, 0.55);
       --bg-surface: rgba(26, 20, 38, 0.82);
       --bg-elevated: rgba(38, 30, 56, 0.76);
       --text-main: #F8F0E5;
@@ -53,9 +61,13 @@
     }
     [data-theme="silly"] {
       color-scheme: light;
-      --bg-main: #FFF6ED;
-      --bg-grad-a: #FFFBF5;
-      --bg-grad-b: #FBE5D4;
+      --bg-main: #FFF5EA;
+      --bg-grad-a: #FFFDF9;
+      --bg-grad-b: #F8DEC8;
+      --bg-orb-1: rgba(246, 145, 130, 0.26);
+      --bg-orb-2: rgba(247, 196, 102, 0.28);
+      --bg-orb-3: rgba(217, 83, 90, 0.12);
+      --bg-vignette: rgba(145, 86, 62, 0.08);
       --bg-surface: rgba(255, 255, 255, 0.88);
       --bg-elevated: rgba(253, 236, 224, 0.8);
       --text-main: #351B28;
@@ -73,9 +85,13 @@
     }
     [data-theme="butterflies"] {
       color-scheme: dark;
-      --bg-main: #16070C;
-      --bg-grad-a: #260B15;
-      --bg-grad-b: #0D0307;
+      --bg-main: #14050A;
+      --bg-grad-a: #2E0C1A;
+      --bg-grad-b: #090205;
+      --bg-orb-1: rgba(226, 71, 101, 0.28);
+      --bg-orb-2: rgba(232, 190, 114, 0.20);
+      --bg-orb-3: rgba(155, 32, 68, 0.26);
+      --bg-vignette: rgba(8, 1, 4, 0.58);
       --bg-surface: rgba(42, 14, 24, 0.84);
       --bg-elevated: rgba(58, 20, 34, 0.78);
       --text-main: #FDEEEB;
@@ -97,12 +113,40 @@
       margin: 0;
       padding: 0;
       min-height: 100%;
-      background: radial-gradient(circle at 20% 0%, var(--bg-grad-a), var(--bg-main) 55%, var(--bg-grad-b) 100%);
+      background-color: var(--bg-main);
+      background-image:
+        radial-gradient(ellipse 80% 60% at 15% 8%, var(--bg-orb-1), transparent 62%),
+        radial-gradient(ellipse 70% 55% at 88% 18%, var(--bg-orb-2), transparent 60%),
+        radial-gradient(ellipse 75% 60% at 52% 96%, var(--bg-orb-3), transparent 65%),
+        linear-gradient(160deg, var(--bg-grad-a) 0%, var(--bg-main) 52%, var(--bg-grad-b) 100%);
       background-attachment: fixed;
       color: var(--text-main);
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       transition: background 0.5s ease, color 0.45s ease;
       overflow-x: hidden;
+    }
+    body::before {
+      content: '';
+      position: fixed;
+      inset: -12%;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 24% 30%, var(--bg-orb-1) 0%, transparent 45%),
+        radial-gradient(circle at 76% 68%, var(--bg-orb-2) 0%, transparent 48%),
+        radial-gradient(circle at 50% 50%, transparent 45%, var(--bg-vignette) 100%);
+      filter: blur(28px);
+      animation: ambientAuroraDrift 22s ease-in-out infinite alternate;
+      will-change: transform;
+    }
+    @keyframes ambientAuroraDrift {
+      0% { transform: translate3d(-2%, -1.5%, 0) scale(1); }
+      50% { transform: translate3d(2%, 1.5%, 0) scale(1.04); }
+      100% { transform: translate3d(-1%, 2%, 0) scale(1.02); }
+    }
+    #app-root {
+      position: relative;
+      z-index: 1;
     }
     .font-serif-display { font-family: 'Playfair Display', Georgia, serif; }
     .font-serif-editorial { font-family: 'Cormorant Garamond', Georgia, serif; }
@@ -1880,6 +1924,11 @@
       let proposalBoxOpen = false;
       let proposalAccepted = false;
       let proposalNoClicks = 0;
+      let proposalReplyNote = '';
+      let proposalReplyChange = '';
+      let proposalReplyLink = '';
+      let proposalReplyBusy = false;
+      let proposalReplyViewData = null;
       let galleryIndex = 0;
       let polaroidFlipped = false;
       let scratchedMap = {};
@@ -1930,6 +1979,8 @@
         pointer: { x: -999, y: -999, active: false },
         rafId: null,
 
+        bokeh: [],
+
         init() {
           this.canvas = document.getElementById('bg-canvas');
           if (!this.canvas) return;
@@ -1943,6 +1994,16 @@
           });
           window.addEventListener('pointerleave', () => {
             this.pointer.active = false;
+          });
+          document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+              if (this.rafId) {
+                cancelAnimationFrame(this.rafId);
+                this.rafId = null;
+              }
+            } else if (!this.rafId) {
+              this.loop();
+            }
           });
           this.seed();
           this.loop();
@@ -1960,21 +2021,37 @@
 
         seed() {
           this.particles = [];
-          const count = Math.min(58, Math.max(28, Math.floor((window.innerWidth * window.innerHeight) / 26000)));
+          this.bokeh = [];
+          const count = Math.min(54, Math.max(26, Math.floor((window.innerWidth * window.innerHeight) / 28000)));
           for (let i = 0; i < count; i++) {
             this.particles.push({
               x: Math.random() * this.w,
               y: Math.random() * this.h,
-              vx: (Math.random() - 0.5) * 0.22,
-              vy: -(Math.random() * 0.35 + 0.08),
-              r: Math.random() * 2.2 + 0.9,
+              vx: (Math.random() - 0.5) * 0.18,
+              vy: -(Math.random() * 0.28 + 0.07),
+              r: Math.random() * 2.1 + 0.9,
               phase: Math.random() * Math.PI * 2,
-              accent: i % 4 === 0
+              accent: i % 3 === 0
+            });
+          }
+          for (let i = 0; i < 6; i++) {
+            this.bokeh.push({
+              x: Math.random() * this.w,
+              y: Math.random() * this.h,
+              r: Math.min(this.w, this.h) * (0.14 + Math.random() * 0.16),
+              vx: (Math.random() - 0.5) * 0.16,
+              vy: (Math.random() - 0.5) * 0.14,
+              phase: Math.random() * Math.PI * 2,
+              accent: i % 2 === 0
             });
           }
         },
 
         loop() {
+          if (document.hidden) {
+            this.rafId = null;
+            return;
+          }
           const ctx = this.ctx;
           if (!ctx) return;
           ctx.clearRect(0, 0, this.w, this.h);
@@ -1982,6 +2059,28 @@
           const st = getComputedStyle(document.documentElement);
           const goldRgb = st.getPropertyValue('--canvas-tint').trim() || '230, 190, 115';
           const accRgb = st.getPropertyValue('--canvas-accent').trim() || '224, 122, 150';
+
+          // Soft luminous bokeh orbs for rich atmospheric depth
+          const nowSec = performance.now() * 0.0006;
+          for (let i = 0; i < this.bokeh.length; i++) {
+            const b = this.bokeh[i];
+            b.x += b.vx;
+            b.y += b.vy;
+            if (b.x < -b.r) b.x = this.w + b.r;
+            if (b.x > this.w + b.r) b.x = -b.r;
+            if (b.y < -b.r) b.y = this.h + b.r;
+            if (b.y > this.h + b.r) b.y = -b.r;
+            const pulse = 0.055 + 0.03 * Math.sin(nowSec + b.phase);
+            const bRgb = b.accent ? accRgb : goldRgb;
+            const grad = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
+            grad.addColorStop(0, `rgba(${bRgb}, ${pulse})`);
+            grad.addColorStop(0.55, `rgba(${bRgb}, ${pulse * 0.35})`);
+            grad.addColorStop(1, `rgba(${bRgb}, 0)`);
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
           const cType = gift.caseType || 'museum';
           const isBirthday = cType === 'birthday';
           const isProposal = cType === 'proposal';
@@ -2082,9 +2181,9 @@
               for (let j = i + 1; j < this.particles.length; j++) {
                 const q = this.particles[j];
                 const d = Math.hypot(p.x - q.x, p.y - q.y);
-                if (d < 95) {
-                  ctx.strokeStyle = `rgba(${goldRgb}, ${(1 - d / 95) * 0.16})`;
-                  ctx.lineWidth = 0.8;
+                if (d < 90) {
+                  ctx.strokeStyle = `rgba(${goldRgb}, ${(1 - d / 90) * 0.09})`;
+                  ctx.lineWidth = 0.7;
                   ctx.beginPath();
                   ctx.moveTo(p.x, p.y);
                   ctx.lineTo(q.x, q.y);
@@ -2322,23 +2421,120 @@
       // =========================================================
       const SoundEngine = {
         ctx: null,
+        masterGain: null,
+        compressor: null,
+        inputNode: null,
         muted: false,
         loopId: null,
         step: 0,
         activeTrack: null,
+        wasPlayingBeforeHide: false,
+        lastTrackBeforeHide: null,
+        lifecycleBound: false,
+
+        bindLifecycle() {
+          if (this.lifecycleBound) return;
+          this.lifecycleBound = true;
+          document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+              this.pauseForBackground();
+            } else {
+              this.resumeFromBackground();
+            }
+          });
+          window.addEventListener('pagehide', () => this.hardStop());
+          window.addEventListener('beforeunload', () => this.hardStop());
+          document.addEventListener('freeze', () => this.pauseForBackground());
+        },
 
         ensure() {
+          this.bindLifecycle();
+          if (document.hidden) return;
           if (!this.ctx) {
             const AC = window.AudioContext || window.webkitAudioContext;
-            if (AC) this.ctx = new AC();
+            if (AC) {
+              this.ctx = new AC();
+              this.compressor = this.ctx.createDynamicsCompressor();
+              this.compressor.threshold.setValueAtTime(-14, this.ctx.currentTime);
+              this.compressor.knee.setValueAtTime(18, this.ctx.currentTime);
+              this.compressor.ratio.setValueAtTime(6, this.ctx.currentTime);
+              this.compressor.attack.setValueAtTime(0.005, this.ctx.currentTime);
+              this.compressor.release.setValueAtTime(0.15, this.ctx.currentTime);
+              this.masterGain = this.ctx.createGain();
+              this.masterGain.gain.setValueAtTime(1.35, this.ctx.currentTime);
+              this.compressor.connect(this.masterGain);
+              this.masterGain.connect(this.ctx.destination);
+              this.inputNode = this.compressor;
+            }
           }
           if (this.ctx && this.ctx.state === 'suspended') {
             this.ctx.resume().catch(() => {});
           }
+          if (this.ctx && this.masterGain && !this.muted) {
+            try {
+              this.masterGain.gain.cancelScheduledValues(this.ctx.currentTime);
+              this.masterGain.gain.setValueAtTime(1.35, this.ctx.currentTime);
+            } catch (e) {}
+          }
         },
 
-        playVoice(freq, dur = 0.85, vol = 0.05, wave = 'sine') {
-          if (this.muted || !freq) return;
+        pauseForBackground() {
+          const wasAmbient = !!(this.loopId && !this.muted && mode === 'visitor' && gift.musicEnabled);
+          this.wasPlayingBeforeHide = wasAmbient;
+          this.lastTrackBeforeHide = this.activeTrack || gift.musicTrack;
+          this.stopAmbient();
+          if (this.ctx && this.masterGain) {
+            try {
+              this.masterGain.gain.cancelScheduledValues(this.ctx.currentTime);
+              this.masterGain.gain.setValueAtTime(0.0001, this.ctx.currentTime);
+            } catch (e) {}
+          }
+          if (this.ctx && this.ctx.state === 'running') {
+            this.ctx.suspend().catch(() => {});
+          }
+        },
+
+        resumeFromBackground() {
+          if (document.hidden) return;
+          if (this.ctx && this.masterGain && !this.muted) {
+            try {
+              this.masterGain.gain.cancelScheduledValues(this.ctx.currentTime);
+              this.masterGain.gain.setValueAtTime(1.35, this.ctx.currentTime);
+            } catch (e) {}
+          }
+          if (this.wasPlayingBeforeHide && !this.muted && mode === 'visitor' && gift.musicEnabled) {
+            const trackToResume = this.lastTrackBeforeHide || gift.musicTrack;
+            this.wasPlayingBeforeHide = false;
+            this.startTrack(trackToResume, false);
+          } else {
+            this.wasPlayingBeforeHide = false;
+          }
+        },
+
+        hardStop() {
+          this.wasPlayingBeforeHide = false;
+          this.lastTrackBeforeHide = null;
+          this.stopAmbient();
+          if (this.ctx) {
+            try {
+              if (this.masterGain) {
+                this.masterGain.gain.cancelScheduledValues(this.ctx.currentTime);
+                this.masterGain.gain.setValueAtTime(0.0001, this.ctx.currentTime);
+              }
+              if (this.ctx.state === 'running') {
+                this.ctx.suspend().catch(() => {});
+              }
+              this.ctx.close().catch(() => {});
+            } catch (e) {}
+            this.ctx = null;
+            this.masterGain = null;
+            this.compressor = null;
+            this.inputNode = null;
+          }
+        },
+
+        playVoice(freq, dur = 0.85, vol = 0.16, wave = 'sine') {
+          if (this.muted || !freq || document.hidden) return;
           try {
             this.ensure();
             if (!this.ctx) return;
@@ -2352,7 +2548,7 @@
             harm.type = 'sine';
             osc.frequency.setValueAtTime(freq, now);
             harm.frequency.setValueAtTime(freq * 2, now);
-            hGain.gain.setValueAtTime(0.14, now);
+            hGain.gain.setValueAtTime(0.16, now);
 
             gain.gain.setValueAtTime(0.0001, now);
             gain.gain.exponentialRampToValueAtTime(vol, now + 0.04);
@@ -2361,7 +2557,7 @@
             osc.connect(gain);
             harm.connect(hGain);
             hGain.connect(gain);
-            gain.connect(this.ctx.destination);
+            gain.connect(this.inputNode || this.ctx.destination);
 
             osc.start(now);
             harm.start(now);
@@ -2370,16 +2566,16 @@
           } catch (e) {}
         },
 
-        playChime(freq = 523.25, dur = 0.65, vol = 0.055) {
+        playChime(freq = 523.25, dur = 0.65, vol = 0.16) {
           this.playVoice(freq, dur, vol, 'sine');
         },
 
         playChord(freqs = [523.25, 659.25, 783.99]) {
-          freqs.forEach((f, i) => setTimeout(() => this.playVoice(f, 1.05, 0.045, 'sine'), i * 70));
+          freqs.forEach((f, i) => setTimeout(() => this.playVoice(f, 1.05, 0.13, 'sine'), i * 70));
         },
 
         playKnock() {
-          if (this.muted) return;
+          if (this.muted || document.hidden) return;
           try {
             this.ensure();
             if (!this.ctx) return;
@@ -2389,17 +2585,17 @@
             osc.type = 'triangle';
             osc.frequency.setValueAtTime(175, now);
             osc.frequency.exponentialRampToValueAtTime(48, now + 0.13);
-            gain.gain.setValueAtTime(0.32, now);
+            gain.gain.setValueAtTime(0.55, now);
             gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
             osc.connect(gain);
-            gain.connect(this.ctx.destination);
+            gain.connect(this.inputNode || this.ctx.destination);
             osc.start(now);
             osc.stop(now + 0.19);
           } catch (e) {}
         },
 
         playBlow() {
-          if (this.muted) return;
+          if (this.muted || document.hidden) return;
           try {
             this.ensure();
             if (!this.ctx) return;
@@ -2413,17 +2609,17 @@
             filter.type = 'bandpass';
             filter.frequency.setValueAtTime(720, this.ctx.currentTime);
             const gain = this.ctx.createGain();
-            gain.gain.setValueAtTime(0.2, this.ctx.currentTime);
+            gain.gain.setValueAtTime(0.42, this.ctx.currentTime);
             gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.27);
             noise.connect(filter);
             filter.connect(gain);
-            gain.connect(this.ctx.destination);
+            gain.connect(this.inputNode || this.ctx.destination);
             noise.start();
           } catch (e) {}
         },
 
         playPop() {
-          if (this.muted) return;
+          if (this.muted || document.hidden) return;
           try {
             this.ensure();
             if (!this.ctx) return;
@@ -2433,18 +2629,18 @@
             osc.type = 'sine';
             osc.frequency.setValueAtTime(340, now);
             osc.frequency.exponentialRampToValueAtTime(840, now + 0.06);
-            gain.gain.setValueAtTime(0.18, now);
+            gain.gain.setValueAtTime(0.38, now);
             gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
             osc.connect(gain);
-            gain.connect(this.ctx.destination);
+            gain.connect(this.inputNode || this.ctx.destination);
             osc.start(now);
             osc.stop(now + 0.1);
           } catch (e) {}
         },
 
         playClink() {
-          this.playVoice(2093, 0.9, 0.065, 'sine');
-          setTimeout(() => this.playVoice(2637, 0.8, 0.05, 'sine'), 45);
+          this.playVoice(2093, 0.9, 0.18, 'sine');
+          setTimeout(() => this.playVoice(2637, 0.8, 0.14, 'sine'), 45);
         },
 
         getTrackSequence(trackId) {
@@ -2538,6 +2734,7 @@
 
         startTrack(trackId, isPreview = false) {
           this.stopAmbient();
+          if (document.hidden) return;
           if (this.muted && !isPreview) return;
           if (!isPreview && !gift.musicEnabled) return;
           this.ensure();
@@ -2546,11 +2743,15 @@
           this.step = 0;
 
           const playNext = () => {
+            if (document.hidden) {
+              this.pauseForBackground();
+              return;
+            }
             if (!isPreview && (this.muted || mode !== 'visitor')) return;
             const chord = seq.steps[this.step % seq.steps.length];
             if (chord && chord.length) {
               chord.forEach((freq, idx) => {
-                this.playVoice(freq, (seq.tempo / 1000) * 2.1, (isPreview ? 0.042 : 0.026) / (idx === 0 ? 1 : 1.3), seq.wave);
+                this.playVoice(freq, (seq.tempo / 1000) * 2.1, (isPreview ? 0.16 : 0.14) / (idx === 0 ? 1 : 1.25), seq.wave);
               });
             }
             this.step++;
@@ -2753,6 +2954,10 @@
         proposalBoxOpen = false;
         proposalAccepted = false;
         proposalNoClicks = 0;
+        proposalReplyNote = '';
+        proposalReplyChange = '';
+        proposalReplyLink = '';
+        proposalReplyBusy = false;
         galleryIndex = 0;
         polaroidFlipped = false;
         scratchedMap = {};
@@ -3040,9 +3245,32 @@
         return out;
       }
 
+      const SHARE_KEY_SHORT = {
+        caseType: 'c', recipientType: 'rt', musicTrack: 'mt', herName: 'h', yourName: 'y',
+        turningAge: 'a', cakeFlavor: 'cf', nickname: 'n', birthdayDay: 'bd', birthdayMonth: 'bm',
+        apologyLine: 'al', newYearNum: 'ny', festivalName: 'fn', proposalQuestion: 'pq',
+        openingLine: 'ol', occasion: 'oc', relation: 'rl', theme: 'th', startDate: 'sd',
+        pin: 'pi', pinHint: 'ph', musicEnabled: 'me', waxSeal: 'ws', sticker: 'st',
+        letter: 'lt', reasons: 'rs', promises: 'pr', puzzlePhotoId: 'pz'
+      };
+      const SHARE_KEY_LONG = Object.keys(SHARE_KEY_SHORT).reduce((acc, k) => {
+        acc[SHARE_KEY_SHORT[k]] = k;
+        return acc;
+      }, {});
+
       async function compressStringForUrl(str) {
         const rawBytes = new TextEncoder().encode(str);
         if (typeof CompressionStream === 'function') {
+          try {
+            const cs = new CompressionStream('deflate-raw');
+            const writer = cs.writable.getWriter();
+            writer.write(rawBytes);
+            writer.close();
+            const buf = await new Response(cs.readable).arrayBuffer();
+            const compressed = 'd.' + bytesToBase64Url(new Uint8Array(buf));
+            const plain = 'p.' + bytesToBase64Url(rawBytes);
+            return compressed.length < plain.length ? compressed : plain;
+          } catch (e) {}
           try {
             const cs = new CompressionStream('gzip');
             const writer = cs.writable.getWriter();
@@ -3057,6 +3285,16 @@
 
       async function decompressStringFromUrl(token) {
         if (!token) return null;
+        if (token.startsWith('d.')) {
+          if (typeof DecompressionStream !== 'function') return null;
+          const bytes = base64UrlToBytes(token.slice(2));
+          const ds = new DecompressionStream('deflate-raw');
+          const writer = ds.writable.getWriter();
+          writer.write(bytes);
+          writer.close();
+          const buf = await new Response(ds.readable).arrayBuffer();
+          return new TextDecoder().decode(buf);
+        }
         if (token.startsWith('z.')) {
           if (typeof DecompressionStream !== 'function') return null;
           const bytes = base64UrlToBytes(token.slice(2));
@@ -3087,7 +3325,12 @@
               c.height = h;
               const ctx = c.getContext('2d');
               ctx.drawImage(img, 0, 0, w, h);
-              resolve(c.toDataURL('image/jpeg', quality));
+              const webp = c.toDataURL('image/webp', quality);
+              if (webp && webp.startsWith('data:image/webp')) {
+                resolve(webp);
+              } else {
+                resolve(c.toDataURL('image/jpeg', quality));
+              }
             } catch (e) {
               resolve('');
             }
@@ -3112,26 +3355,33 @@
         const packedPhotos = [];
         let customCount = 0;
         let droppedCustom = 0;
+        let photosDiffer = gift.photos.length !== DEFAULT_STATE.photos.length;
 
         for (let i = 0; i < gift.photos.length; i++) {
           const p = gift.photos[i];
           const dp = defaultPhotoById[p.id];
+          const sameSlotDefault = DEFAULT_STATE.photos[i];
           if (dp && p.src === dp.src) {
-            packedPhotos.push({ id: p.id, b: 1, caption: p.caption || '' });
+            if (!sameSlotDefault || sameSlotDefault.id !== p.id || (p.caption || '') !== (dp.caption || '')) {
+              photosDiffer = true;
+            }
+            packedPhotos.push((p.caption || '') === (dp.caption || '') ? [p.id] : [p.id, p.caption || '']);
           } else if (customCount < maxCustomPhotos && typeof p.src === 'string' && p.src.startsWith('data:image')) {
+            photosDiffer = true;
             const small = await shrinkImageDataUrl(p.src, maxDim, quality);
             if (small) {
-              packedPhotos.push({ id: p.id, src: small, caption: p.caption || '' });
+              packedPhotos.push([p.id, p.caption || '', small]);
               customCount++;
             } else {
               droppedCustom++;
               const fallbackDp = DEFAULT_STATE.photos[i % DEFAULT_STATE.photos.length];
-              packedPhotos.push({ id: p.id, b: 1, fb: fallbackDp.id, caption: p.caption || '' });
+              packedPhotos.push([fallbackDp.id, p.caption || '']);
             }
           } else {
+            photosDiffer = true;
             droppedCustom++;
             const fallbackDp = DEFAULT_STATE.photos[i % DEFAULT_STATE.photos.length];
-            packedPhotos.push({ id: p.id, b: 1, fb: fallbackDp.id, caption: p.caption || '' });
+            packedPhotos.push([fallbackDp.id, p.caption || '']);
           }
         }
 
@@ -3139,21 +3389,22 @@
         Object.keys(DEFAULT_STATE).forEach((k) => {
           if (k === 'photos') return;
           if (JSON.stringify(gift[k]) !== JSON.stringify(DEFAULT_STATE[k])) {
-            payload[k] = gift[k];
+            payload[SHARE_KEY_SHORT[k] || k] = gift[k];
           }
         });
-        payload.photos = packedPhotos;
+        if (photosDiffer) {
+          payload.P = packedPhotos;
+        }
         return { payload, droppedCustom };
       }
 
       async function generateShareableUrl() {
         const base = getNormalizedHostUrl();
-        const MAX_URL_LEN = 42000;
+        const MAX_URL_LEN = 3200;
         const attempts = [
-          { maxDim: 240, quality: 0.56, maxCustom: 6 },
-          { maxDim: 170, quality: 0.44, maxCustom: 4 },
-          { maxDim: 130, quality: 0.36, maxCustom: 2 },
-          { maxDim: 110, quality: 0.32, maxCustom: 0 }
+          { maxDim: 110, quality: 0.38, maxCustom: 2 },
+          { maxDim: 88, quality: 0.30, maxCustom: 1 },
+          { maxDim: 72, quality: 0.25, maxCustom: 0 }
         ];
 
         let finalUrl = '';
@@ -3162,15 +3413,13 @@
           const cfg = attempts[i];
           const { payload, droppedCustom } = await buildCompactSharePayload(cfg.maxDim, cfg.quality, cfg.maxCustom);
           const token = await compressStringForUrl(JSON.stringify(payload));
-          const candidate = base + '#gift=' + token;
+          const candidate = base + '#g=' + token;
           if (candidate.length <= MAX_URL_LEN || i === attempts.length - 1) {
             finalUrl = candidate;
             if (droppedCustom > 0) {
-              note = `Link ready! ${droppedCustom} extra custom photo(s) used default previews to keep the link short. For unlimited full-HD photos, use Download Free Gift (.html).`;
-            } else if (i > 0) {
-              note = 'Link ready! Custom photos were lightly compressed so the link opens fast on mobile.';
+              note = `Short link ready (${finalUrl.length} chars)! ${droppedCustom} custom photo(s) used default previews to keep the link compact. For full-HD custom photos, use Download Free Gift (.html).`;
             } else {
-              note = 'Link ready! Anyone who opens this link goes straight into your surprise.';
+              note = `Short link ready (${finalUrl.length} chars)! Anyone who opens it goes straight into your surprise.`;
             }
             break;
           }
@@ -3180,19 +3429,36 @@
 
       async function decodeGiftFromHash(hashStr) {
         if (!hashStr) return null;
-        const match = hashStr.match(/#gift=([^&]+)/);
+        const match = hashStr.match(/#(?:g|gift)=([^&]+)/);
         if (!match || !match[1]) return null;
         try {
           const rawToken = decodeURIComponent(match[1].trim());
           const jsonStr = await decompressStringFromUrl(rawToken);
           if (!jsonStr) return null;
-          const parsed = JSON.parse(jsonStr);
-          if (!parsed || typeof parsed !== 'object') return null;
+          const rawParsed = JSON.parse(jsonStr);
+          if (!rawParsed || typeof rawParsed !== 'object') return null;
+
+          const parsed = {};
+          Object.keys(rawParsed).forEach((k) => {
+            if (k === 'P') return;
+            parsed[SHARE_KEY_LONG[k] || k] = rawParsed[k];
+          });
 
           const defaultPhotoById = {};
           DEFAULT_STATE.photos.forEach((dp) => { defaultPhotoById[dp.id] = dp; });
 
-          if (Array.isArray(parsed.photos) && parsed.photos.length > 0) {
+          if (Array.isArray(rawParsed.P) && rawParsed.P.length > 0) {
+            parsed.photos = rawParsed.P.map((entry, idx) => {
+              if (Array.isArray(entry)) {
+                const pid = entry[0] || DEFAULT_STATE.photos[idx % DEFAULT_STATE.photos.length].id;
+                const dp = defaultPhotoById[pid] || DEFAULT_STATE.photos[idx % DEFAULT_STATE.photos.length];
+                const cap = typeof entry[1] === 'string' ? entry[1] : dp.caption;
+                const customSrc = typeof entry[2] === 'string' && entry[2].startsWith('data:image') ? entry[2] : dp.src;
+                return { id: pid, src: customSrc, caption: cap };
+              }
+              return DEFAULT_STATE.photos[idx % DEFAULT_STATE.photos.length];
+            });
+          } else if (Array.isArray(parsed.photos) && parsed.photos.length > 0) {
             parsed.photos = parsed.photos.map((p, idx) => {
               if (p && p.b) {
                 const dp = defaultPhotoById[p.fb || p.id] || DEFAULT_STATE.photos[idx % DEFAULT_STATE.photos.length];
@@ -3206,6 +3472,50 @@
             });
           }
           return normalizeGift(parsed);
+        } catch (e) {
+          return null;
+        }
+      }
+
+      async function generateProposalReplyUrl(noteText, changeText) {
+        const base = getNormalizedHostUrl();
+        const payload = {
+          f: (gift.herName || 'Your Special Someone').trim().slice(0, 60),
+          t: (gift.yourName || 'You').trim().slice(0, 60),
+          q: (gift.proposalQuestion || 'Will you be mine, today and always?').trim().slice(0, 120),
+          a: 'YES',
+          m: (noteText || '').trim().slice(0, 500),
+          c: (changeText || '').trim().slice(0, 500),
+          th: gift.theme || 'midnight',
+          at: new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })
+        };
+        try {
+          localStorage.setItem('ourmoments_proposal_reply_v1', JSON.stringify(payload));
+        } catch (e) {}
+        const token = await compressStringForUrl(JSON.stringify(payload));
+        return base + '#r=' + token;
+      }
+
+      async function decodeProposalReplyFromHash(hashStr) {
+        if (!hashStr) return null;
+        const match = hashStr.match(/#(?:r|reply)=([^&]+)/);
+        if (!match || !match[1]) return null;
+        try {
+          const rawToken = decodeURIComponent(match[1].trim());
+          const jsonStr = await decompressStringFromUrl(rawToken);
+          if (!jsonStr) return null;
+          const parsed = JSON.parse(jsonStr);
+          if (!parsed || typeof parsed !== 'object') return null;
+          return {
+            from: parsed.f || 'Your Special Someone',
+            to: parsed.t || 'You',
+            question: parsed.q || 'Will you be mine, today and always?',
+            answer: parsed.a || 'YES',
+            message: parsed.m || '',
+            changeRequest: parsed.c || '',
+            theme: parsed.th || 'midnight',
+            date: parsed.at || ''
+          };
         } catch (e) {
           return null;
         }
@@ -5671,13 +5981,66 @@ ${linkToInclude}` : getSweetInviteLine();
                             </button>
                           </div>
 
-                          <div id="proposal-yes-banner" class="${proposalAccepted ? 'stamp-slam' : 'hidden'} space-y-4">
+                          <div id="proposal-yes-banner" class="${proposalAccepted ? 'stamp-slam' : 'hidden'} space-y-5">
                             <div class="w-44 h-44 sm:w-48 sm:h-48 mx-auto rounded-3xl overflow-hidden border-[3px] shadow-2xl" style="border-color: var(--gold); box-shadow: 0 18px 42px rgba(224, 122, 150, 0.34);">
                               <img src="${FINALE_CUTE_PHOTOS.proposal.src}" alt="Cute cat giving flowers after Yes" class="w-full h-full object-cover" />
                             </div>
                             <p class="font-serif-editorial italic text-lg text-gold">Flowers for you, forever &amp; always 💐💍</p>
                             <div class="inline-flex items-center gap-2 px-5 py-2 rounded-full text-xs font-semibold uppercase tracking-widest border-2" style="background: var(--accent-soft); border-color: var(--accent); color: var(--accent);">
                               <span>💍</span><span>${getPronouns().Subj} said YES!</span>
+                            </div>
+
+                            <div class="elevated-box rounded-2xl p-4 sm:p-5 text-left space-y-3.5 border" style="border-color: var(--border);">
+                              <div class="space-y-1">
+                                <div class="text-[11px] uppercase tracking-[0.18em] text-gold font-semibold">💌 Reply to ${escapeHtml(gift.yourName || 'Them')}</div>
+                                <p class="text-xs text-muted">Write what’s in your heart and share one thing ${escapeHtml(gift.yourName || 'they')} can change or do to make you even happier. We’ll turn it into a short link you can send right back.</p>
+                              </div>
+
+                              <div>
+                                <label class="block text-[11px] font-semibold uppercase tracking-wider text-muted mb-1" for="proposal-reply-note">Your message back</label>
+                                <textarea id="proposal-reply-note" rows="2" maxlength="500" placeholder="Write how you feel right now…" class="input-field w-full px-3.5 py-2.5 rounded-xl text-sm resize-none">${escapeHtml(proposalReplyNote)}</textarea>
+                              </div>
+
+                              <div class="space-y-2">
+                                <label class="block text-[11px] font-semibold uppercase tracking-wider text-muted" for="proposal-reply-change">What can ${escapeHtml(gift.yourName || 'they')} change or do to make you happier?</label>
+                                <div class="flex flex-wrap gap-1.5">
+                                  ${[
+                                    'More quality time together',
+                                    'Better listening & patience',
+                                    'More small surprises & effort',
+                                    'Expressing feelings more openly'
+                                  ]
+                                    .map(
+                                      (chip) => `<button type="button" data-change-chip="${escapeHtml(chip)}" class="btn-ghost px-2.5 py-1 rounded-full text-[11px] font-medium">+ ${escapeHtml(chip)}</button>`
+                                    )
+                                    .join('')}
+                                </div>
+                                <textarea id="proposal-reply-change" rows="2" maxlength="500" placeholder="Be honest — one habit, gesture, or change that would make you happiest…" class="input-field w-full px-3.5 py-2.5 rounded-xl text-sm resize-none">${escapeHtml(proposalReplyChange)}</textarea>
+                              </div>
+
+                              <div class="flex flex-wrap gap-2 pt-1">
+                                <button type="button" id="btn-create-proposal-reply-link" class="btn-primary flex-1 px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold" ${proposalReplyBusy ? 'disabled' : ''}>
+                                  ${proposalReplyBusy ? '⏳ Creating Link…' : (proposalReplyLink ? '🔗 Update & Copy Reply Link' : '🔗 Create & Copy Reply Link')}
+                                </button>
+                                <button type="button" id="btn-share-proposal-reply" class="btn-ghost px-4 py-2.5 rounded-full text-xs sm:text-sm font-medium">
+                                  📤 Send Back
+                                </button>
+                              </div>
+
+                              ${
+                                proposalReplyLink
+                                  ? `
+                                    <div class="rounded-xl p-3 space-y-1.5 border" style="background: var(--bg-main); border-color: var(--gold);">
+                                      <div class="flex items-center justify-between gap-2 text-[11px]">
+                                        <span class="font-semibold text-gold">Short Reply Link (${proposalReplyLink.length} chars)</span>
+                                        <button type="button" id="btn-copy-proposal-reply-again" class="underline text-accent font-semibold">Copy</button>
+                                      </div>
+                                      <input id="inp-proposal-reply-url" type="text" readonly value="${escapeHtml(proposalReplyLink)}" class="input-field w-full px-2.5 py-1.5 rounded-lg text-[11px] font-mono" />
+                                      <p class="text-[11px] text-muted">Send this link back to ${escapeHtml(gift.yourName || 'them')} so they can read your message and what will make you happiest.</p>
+                                    </div>
+                                  `
+                                  : ''
+                              }
                             </div>
                           </div>
                         </div>
@@ -7777,6 +8140,77 @@ ${linkToInclude}` : getSweetInviteLine();
                 if (byId('btn-to-finale')) byId('btn-to-finale').classList.remove('hidden');
               });
             }
+            if (byId('proposal-reply-note')) {
+              byId('proposal-reply-note').addEventListener('input', (e) => {
+                proposalReplyNote = e.target.value;
+              });
+            }
+            if (byId('proposal-reply-change')) {
+              byId('proposal-reply-change').addEventListener('input', (e) => {
+                proposalReplyChange = e.target.value;
+              });
+            }
+            document.querySelectorAll('[data-change-chip]').forEach((chipBtn) => {
+              chipBtn.addEventListener('click', () => {
+                const val = chipBtn.getAttribute('data-change-chip') || '';
+                const ta = byId('proposal-reply-change');
+                const current = (proposalReplyChange || '').trim();
+                proposalReplyChange = current ? (current.includes(val) ? current : current + '; ' + val) : val;
+                if (ta) ta.value = proposalReplyChange;
+                SoundEngine.playChime(659.25, 0.25, 0.1);
+              });
+            });
+            const createReplyLink = async (triggerShare) => {
+              if (proposalReplyBusy) return;
+              const noteVal = (proposalReplyNote || '').trim();
+              const changeVal = (proposalReplyChange || '').trim();
+              if (!noteVal && !changeVal) {
+                showToast('Write a quick note or something they can change first 💌');
+                return;
+              }
+              proposalReplyBusy = true;
+              renderVisitorStageIntoSlot();
+              try {
+                proposalReplyLink = await generateProposalReplyUrl(noteVal, changeVal);
+                proposalReplyBusy = false;
+                renderVisitorStageIntoSlot();
+                const senderName = gift.yourName || 'them';
+                const shareText = `💌 I replied to your proposal! Open this link to read my note and what would make me happiest: ${proposalReplyLink}`;
+                if (triggerShare && navigator.share) {
+                  try {
+                    await navigator.share({
+                      title: `Proposal Reply from ${gift.herName || 'Me'} 💍`,
+                      text: `💌 I replied to your proposal! Open this link to read my note:`,
+                      url: proposalReplyLink
+                    });
+                    showToast('Reply link shared! 💌');
+                    return;
+                  } catch (err) {
+                    if (err && err.name === 'AbortError') return;
+                  }
+                }
+                copyTextToClipboard(triggerShare ? shareText : proposalReplyLink);
+                showToast(triggerShare ? `Message + link copied! Send it to ${senderName} 💌` : `Reply link copied! Send it to ${senderName} 💌`);
+              } catch (e) {
+                proposalReplyBusy = false;
+                renderVisitorStageIntoSlot();
+                showToast('Could not build reply link. Please try again.');
+              }
+            };
+            if (byId('btn-create-proposal-reply-link')) {
+              byId('btn-create-proposal-reply-link').addEventListener('click', () => createReplyLink(false));
+            }
+            if (byId('btn-share-proposal-reply')) {
+              byId('btn-share-proposal-reply').addEventListener('click', () => createReplyLink(true));
+            }
+            if (byId('btn-copy-proposal-reply-again')) {
+              byId('btn-copy-proposal-reply-again').addEventListener('click', () => {
+                if (proposalReplyLink) {
+                  copyTextToClipboard(proposalReplyLink);
+                  showToast('Reply link copied! 💌');
+                }
+              });
+            }
             if (byId('btn-say-no')) {
               byId('btn-say-no').addEventListener('click', (e) => {
                 proposalNoClicks++;
@@ -7934,11 +8368,101 @@ ${linkToInclude}` : getSweetInviteLine();
         }
       }
 
+      function renderProposalReplyView() {
+        const d = proposalReplyViewData || {
+          from: 'Your Special Someone',
+          to: 'You',
+          question: 'Will you be mine, today and always?',
+          answer: 'YES',
+          message: '',
+          changeRequest: '',
+          date: ''
+        };
+        return `
+          <div class="min-h-screen flex items-center justify-center px-4 py-10">
+            <div class="glass-card gold-frame rounded-[2rem] max-w-lg w-full p-6 sm:p-9 text-center space-y-6 stage-enter">
+              <div class="space-y-2">
+                <div class="w-20 h-20 mx-auto rounded-full flex items-center justify-center border-2 text-3xl shadow-xl gentle-float" style="background: radial-gradient(circle, rgba(224,122,150,0.35), rgba(230,190,115,0.12) 72%); border-color: var(--gold);">💌</div>
+                <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[11px] font-semibold uppercase tracking-widest border" style="background: var(--accent-soft); border-color: var(--accent); color: var(--accent);">
+                  <span>💍</span><span>${escapeHtml(d.from)} said ${escapeHtml(d.answer || 'YES')}!</span>
+                </div>
+                <h1 class="font-serif-display text-3xl sm:text-4xl font-semibold leading-tight">A Reply for ${escapeHtml(d.to)}</h1>
+                ${d.date ? `<p class="text-xs text-muted">${escapeHtml(d.date)}</p>` : ''}
+              </div>
+
+              <div class="elevated-box rounded-2xl p-4 text-center border" style="border-color: var(--border);">
+                <div class="text-[10px] uppercase tracking-[0.2em] text-muted mb-1">In response to</div>
+                <div class="font-serif-editorial italic text-lg text-gold">“${escapeHtml(d.question)}”</div>
+              </div>
+
+              ${
+                d.message
+                  ? `
+                    <div class="elevated-box rounded-2xl p-5 text-left space-y-2 border" style="border-color: var(--border);">
+                      <div class="text-[11px] uppercase tracking-[0.18em] text-gold font-semibold">💖 What ${escapeHtml(d.from)} wrote to you</div>
+                      <p class="font-serif-editorial text-xl leading-relaxed whitespace-pre-wrap">${escapeHtml(d.message)}</p>
+                    </div>
+                  `
+                  : ''
+              }
+
+              ${
+                d.changeRequest
+                  ? `
+                    <div class="rounded-2xl p-5 text-left space-y-2 border-2" style="background: var(--accent-soft); border-color: var(--gold);">
+                      <div class="text-[11px] uppercase tracking-[0.18em] text-gold font-semibold">✨ What you can change or do to make ${escapeHtml(d.from)} happier</div>
+                      <p class="text-sm sm:text-base leading-relaxed font-medium whitespace-pre-wrap">${escapeHtml(d.changeRequest)}</p>
+                    </div>
+                  `
+                  : ''
+              }
+
+              <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+                <button type="button" id="btn-copy-received-reply" class="btn-primary flex-1 py-3 px-5 rounded-full text-sm font-semibold">
+                  📋 Copy Their Note
+                </button>
+                <button type="button" id="btn-reply-open-studio" class="btn-ghost py-3 px-5 rounded-full text-sm font-medium">
+                  ✨ Open Studio
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function bindProposalReplyViewEvents() {
+        const copyBtn = document.getElementById('btn-copy-received-reply');
+        if (copyBtn && proposalReplyViewData) {
+          copyBtn.addEventListener('click', () => {
+            const d = proposalReplyViewData;
+            const summary = [
+              `💍 Proposal Reply from ${d.from} to ${d.to} (${d.answer || 'YES'})`,
+              d.message ? `Message: ${d.message}` : '',
+              d.changeRequest ? `What to change/do to make them happier: ${d.changeRequest}` : ''
+            ].filter(Boolean).join('\n\n');
+            copyTextToClipboard(summary);
+            showToast('Reply note copied! 💌');
+          });
+        }
+        const studioBtn = document.getElementById('btn-reply-open-studio');
+        if (studioBtn) {
+          studioBtn.addEventListener('click', () => {
+            proposalReplyViewData = null;
+            mode = 'builder';
+            try { history.replaceState(null, '', window.location.pathname + window.location.search); } catch (e) {}
+            renderFull();
+          });
+        }
+      }
+
       function renderFull() {
         applyTheme();
         const root = document.getElementById('app-root');
         if (!root) return;
-        if (mode === 'builder') {
+        if (mode === 'reply' && proposalReplyViewData) {
+          root.innerHTML = renderProposalReplyView();
+          bindProposalReplyViewEvents();
+        } else if (mode === 'builder') {
           root.innerHTML = renderBuilderShell();
           bindBuilderEvents();
         } else {
@@ -7949,9 +8473,18 @@ ${linkToInclude}` : getSweetInviteLine();
       }
 
       async function applySharedHashIfPresent() {
-        if (LOCKED_GIFT_DATA) return false;
         const hash = window.location.hash || '';
-        if (!hash.includes('#gift=')) return false;
+        if (hash.includes('#r=') || hash.includes('#reply=')) {
+          const reply = await decodeProposalReplyFromHash(hash);
+          if (reply) {
+            proposalReplyViewData = reply;
+            if (reply.theme) gift.theme = reply.theme;
+            mode = 'reply';
+            return true;
+          }
+        }
+        if (LOCKED_GIFT_DATA) return false;
+        if (!hash.includes('#g=') && !hash.includes('#gift=')) return false;
         const decoded = await decodeGiftFromHash(hash);
         if (!decoded) return false;
         sharedGiftData = decoded;
@@ -8009,6 +8542,7 @@ ${linkToInclude}` : getSweetInviteLine();
       }, { passive: true });
 
       (async function bootApp() {
+        SoundEngine.bindLifecycle();
         AmbientCanvas.init();
         const openedShared = await applySharedHashIfPresent();
         if (!openedShared && LOCKED_GIFT_DATA) resetVisitorState();
