@@ -1148,6 +1148,7 @@
       const DEFAULT_STATE = {
         caseType: 'museum',
         recipientType: 'her',
+        customRecipient: '',
         musicTrack: 'romantic',
         herName: '',
         yourName: '',
@@ -1168,6 +1169,8 @@
         pin: '',
         pinHint: 'Our special date (4 digits)',
         musicEnabled: true,
+        customSongSrc: '',
+        customSongName: '',
         waxSeal: '💞',
         sticker: '🥹',
         letter:
@@ -1271,14 +1274,29 @@
       ];
 
       function getPronouns() {
+        if (gift.recipientType === 'custom') {
+          const customLabel = (gift.customRecipient || '').trim();
+          return {
+            obj: customLabel || 'someone special',
+            poss: 'their',
+            Poss: customLabel ? `${customLabel}'s` : 'Their',
+            subj: 'they',
+            Subj: 'They',
+            isAre: 'are',
+            verbS: '',
+            dayLabel: customLabel ? `${customLabel}'s Day` : 'Special Day',
+            placeholder: customLabel ? `Enter ${customLabel}'s name` : 'Enter their name',
+            yourPlaceholder: 'Enter your name'
+          };
+        }
         if (gift.recipientType === 'him') {
           return { obj: 'him', poss: 'his', Poss: 'His', subj: 'he', Subj: 'He', isAre: 'is', verbS: 's', dayLabel: "Boyfriend's Day", placeholder: 'Enter his name', yourPlaceholder: 'Enter your name' };
         }
         if (gift.recipientType === 'them') {
-          return { obj: 'them', poss: 'their', Poss: 'Their', subj: 'they', Subj: 'They', isAre: 'are', verbS: '', dayLabel: "Partner's Day", placeholder: 'e.g. Alex', yourPlaceholder: 'e.g. Sam' };
+          return { obj: 'them', poss: 'their', Poss: 'Their', subj: 'they', Subj: 'They', isAre: 'are', verbS: '', dayLabel: "Partner's Day", placeholder: 'Enter their name', yourPlaceholder: 'Enter your name' };
         }
         if (gift.recipientType === 'friend') {
-          return { obj: 'them', poss: 'their', Poss: 'Their', subj: 'they', Subj: 'They', isAre: 'are', verbS: '', dayLabel: 'Friendship Day', placeholder: 'e.g. Riya', yourPlaceholder: 'e.g. Kabir' };
+          return { obj: 'them', poss: 'their', Poss: 'Their', subj: 'they', Subj: 'They', isAre: 'are', verbS: '', dayLabel: 'Friendship Day', placeholder: 'Enter their name', yourPlaceholder: 'Enter your name' };
         }
         if (gift.recipientType === 'sister') {
           return { obj: 'her', poss: 'her', Poss: 'Her', subj: 'she', Subj: 'She', isAre: 'is', verbS: 's', dayLabel: "Sister's Day", placeholder: 'Enter her name', yourPlaceholder: 'Enter your name' };
@@ -1675,8 +1693,239 @@
         }
       };
 
+      const EXTRA_SENTENCES_BY_CASE = {
+        museum: {
+          openingPresets: ['You are my favourite place to return to.', 'Every quiet moment feels brighter with you.', 'Here is a little piece of my heart, saved forever.'],
+          reasonPresets: [
+            'You turn the smallest everyday moments into my favourite memories',
+            'Your honesty and warmth make me feel completely at home',
+            'Even after a long day, one message from you fixes everything',
+            'I love the way your eyes light up when you talk about what you love'
+          ],
+          letterSparks: [
+            { title: '🌙 Quiet gratitude', text: 'I don’t always find the right words in the middle of busy days, so I wanted to leave them right here for you. Thank you for being my calm, my favourite laugh, and the person I always look forward to.' }
+          ],
+          promisePresets: [
+            'Always celebrate your wins like they are my own',
+            'Never let a busy week stop me from showing up for you',
+            'Keep making you laugh even when we are old and grey'
+          ]
+        },
+        birthday: {
+          openingPresets: ['Here is to your brightest, happiest chapter yet! ✨', 'So grateful I get to celebrate another year of you.', 'Today belongs completely to you—make every wish count!'],
+          reasonPresets: [
+            'Every year you somehow become even kinder, wiser, and brighter',
+            'You deserve a year filled with soft mornings and huge wins',
+            'Celebrating you is honestly my favourite day on the calendar',
+            'Thank you for bringing so much laughter and light into my life'
+          ],
+          letterSparks: [
+            { title: '🎉 Cheers to your new year', text: 'Happy Birthday! May this year reward every quiet effort you’ve made, bring you unforgettable adventures, and surround you with the exact same love you so freely give to everyone else.' }
+          ],
+          promisePresets: [
+            'Always make your birthday feel truly special',
+            'Be your loudest cheerleader for every dream you chase this year'
+          ]
+        },
+        anniversary: {
+          openingPresets: ['Every year beside you is my favourite year yet.', 'Still falling for you in brand-new ways.', 'Thank you for every laugh, lesson, and memory we’ve built.'],
+          reasonPresets: [
+            'You make growing together feel like the best adventure of my life',
+            'Even the ordinary days with you feel like something worth framing',
+            'I love who I have become because of the way you love me',
+            'If I had to do it all over again, I would still find my way to you'
+          ],
+          letterSparks: [
+            { title: '🥂 To all our years ahead', text: 'Happy Anniversary! Looking back at how far we’ve come makes me so proud of us. Thank you for choosing patience, laughter, and love with me every single day—here’s to all the chapters still waiting for us.' }
+          ],
+          promisePresets: [
+            'Never stop dating you and surprising you',
+            'Always protect our peace and choose us first'
+          ]
+        },
+        proposal: {
+          openingPresets: ['I have one question that means the whole world to me.', 'Every road I walked was leading me straight to you.', 'My heart already knows its forever—it’s you.'],
+          reasonPresets: [
+            'With you, forever finally sounds like the best promise in the world',
+            'You are my best friend, my safe harbour, and my greatest love',
+            'I want to share every ordinary morning and every wild dream with you',
+            'No matter where life takes us, I only ever want to go there with you'
+          ],
+          letterSparks: [
+            { title: '💍 My forever vow', text: 'From the first time you made me smile without even trying, something inside me just knew. I want to build a home, a life, and a thousand quiet mornings with you—will you walk through forever with me?' }
+          ],
+          promisePresets: [
+            'Love you loudly on the good days and gently on the hard ones',
+            'Always be your safest place to land, no matter what'
+          ]
+        },
+        bestfriend: {
+          openingPresets: ['Life is ten times better with you as my partner-in-crime.', 'To my favourite human for every chaos & coffee run!', 'Friends like you only happen once in a lifetime.'],
+          reasonPresets: [
+            'You know all my worst jokes and still laugh at every single one',
+            'You show up without being asked and never let me feel alone',
+            'One five-minute call with you can turn my whole week around',
+            'Thank you for being real with me when I need honesty and kind when I need peace'
+          ],
+          letterSparks: [
+            { title: '👯 Bestie appreciation', text: 'Thank you for being the kind of friend who makes life feel lighter just by being in it. Through every chaotic story, random late-night rant, and big milestone, I’m so lucky I get to do life with you in my corner.' }
+          ],
+          promisePresets: [
+            'Always answer your 2am panic or gossip calls',
+            'Never let distance or busy schedules change what we have'
+          ]
+        },
+        apology: {
+          openingPresets: ['You matter far more to me than my pride ever could.', 'I’m here to listen, own my mistake, and make this right.', 'I never want to be the reason your smile fades.'],
+          reasonPresets: [
+            'You deserve patience, gentleness, and someone who truly listens',
+            'I take full responsibility—no excuses, just genuine change',
+            'Your feelings matter deeply to me, and I’m sorry I let you down',
+            'I want to earn back your smile with real actions, not just words'
+          ],
+          letterSparks: [
+            { title: '🕊️ Sincere & honest', text: 'I’m truly sorry for hurting you. I’ve been thinking about how my actions made you feel, and you didn’t deserve that. I’m not asking you to forget it overnight—I just want to listen, do better, and prove every day how much you mean to me.' }
+          ],
+          promisePresets: [
+            'Pause and listen with an open heart instead of getting defensive',
+            'Show you real change through my actions every single day'
+          ]
+        },
+        newyear: {
+          openingPresets: ['Wishing you a year overflowing with peace, joy & magic!', 'So glad I get to step into a brand-new year with you.', 'May every dream you carry bloom this year ✨'],
+          reasonPresets: [
+            'You were easily one of the brightest parts of my past year',
+            'I’m wishing you fearless confidence, soft days, and big milestones ahead',
+            'Here’s to more late-night laughs and unforgettable trips this year'
+          ],
+          letterSparks: [
+            { title: '🎆 New Year wish', text: 'Happy New Year! Thank you for making the past year brighter just by being part of it. I hope this new year brings you peace of mind, exciting breakthroughs, and reasons to smile every single week.' }
+          ],
+          promisePresets: [
+            'Make even more unforgettable memories together this year'
+          ]
+        },
+        festival: {
+          openingPresets: ['Sending you warmth, light, and endless festive joy!', 'May every lamp and blessing brighten your home today.', 'Wishing you sweetness, laughter, and prosperity ✨'],
+          reasonPresets: [
+            'Every celebration feels twice as warm when shared with you',
+            'Wishing you light, health, laughter, and endless good fortune',
+            'May your days ahead glow as brightly as today’s celebrations'
+          ],
+          letterSparks: [
+            { title: '🪔 Festive blessing', text: 'Wishing you and your loved ones a truly joyful celebration! May this season bring fresh hope, warm gatherings, sweet moments, and blessings that stay with you all year long.' }
+          ],
+          promisePresets: [
+            'Always bring warmth, sweets, and good energy to every celebration'
+          ]
+        }
+      };
+
+      function getRecipientExtraSentences() {
+        const rType = gift.recipientType || 'her';
+        if (rType === 'custom') {
+          const role = (gift.customRecipient || '').trim();
+          const roleLabel = role || 'someone special';
+          return {
+            openingPresets: role ? [`Made with love for the most amazing ${role}.`] : [],
+            reasonPresets: [
+              `I don’t say it enough, but I’m so grateful to have ${role ? 'a ' + role : 'someone'} like you in my life`,
+              `Every quiet sacrifice and kindness you show never goes unnoticed`,
+              `You make life warmer, brighter, and better just by being you`
+            ],
+            letterSparks: [
+              { title: `✨ For ${roleLabel}`, text: `I wanted to make something special just for you to say thank you. Having ${role ? 'a ' + role : 'someone'} as thoughtful, caring, and irreplaceable as you means more to me than words can ever fit on a screen.` }
+            ]
+          };
+        }
+        if (rType === 'him') {
+          return {
+            openingPresets: ['To the guy who makes my world feel safe and bright.'],
+            reasonPresets: [
+              'I admire how hard you work and how deeply you care for the people you love',
+              'Your quiet strength and goofy smile are my favourite combination',
+              'You make me feel safe, heard, and genuinely appreciated'
+            ],
+            letterSparks: [
+              { title: '💙 Just for him', text: 'I hope you know how deeply you’re appreciated—not just for the big things you do, but for the calm, warmth, and laughter you bring into my life every single day.' }
+            ]
+          };
+        }
+        if (rType === 'sister') {
+          return {
+            openingPresets: ['To my built-in best friend and favourite sister 🎀'],
+            reasonPresets: [
+              'Having you as my sister is honestly one of life’s greatest gifts',
+              'Nobody else understands my chaos and still loves me like you do',
+              'Thank you for always having my back, through every fight and every laugh'
+            ],
+            letterSparks: [
+              { title: '🎀 Sister bond', text: 'We may tease each other endlessly, but I wouldn’t trade having you as my sister for anything in the world. Thank you for always being my safe place, my honest advisor, and my lifelong best friend.' }
+            ]
+          };
+        }
+        if (rType === 'friend') {
+          return {
+            openingPresets: ['To the friend who feels like home in human form 👯'],
+            reasonPresets: [
+              'No matter how busy life gets, picking up right where we left off is effortless with you',
+              'Thank you for laughing through the messy days and cheering for me on the good ones',
+              'A friendship as genuine as ours is genuinely rare'
+            ],
+            letterSparks: [
+              { title: '💛 Grateful for you', text: 'Real friends are hard to find, and I’m endlessly grateful that I found one in you. Thank you for the unhinged laughs, the honest advice, and for always showing up when it counts.' }
+            ]
+          };
+        }
+        if (rType === 'them') {
+          return {
+            openingPresets: ['To my favourite person and partner in everything ✨'],
+            reasonPresets: [
+              'Building a life side by side with you is my greatest joy',
+              'You understand the parts of me I don’t even know how to put into words',
+              'With you, even the quietest days feel extraordinary'
+            ],
+            letterSparks: [
+              { title: '✨ My favourite person', text: 'Thank you for being my partner in every sense of the word—the person I want to tell my good news to first and sit quietly with when the world gets loud.' }
+            ]
+          };
+        }
+        return {
+          openingPresets: ['To the girl who turns ordinary days into magic 💕'],
+          reasonPresets: [
+            'You light up every room before you even say a word',
+            'Your kindness and gentle heart are the rarest things I’ve ever known',
+            'Even on the quietest days, your smile is my favourite view'
+          ],
+          letterSparks: [
+            { title: '💕 Just for her', text: 'I hope this reminds you how effortlessly special you are. Every laugh, every little quirk, and every moment we share makes my world softer and happier.' }
+          ]
+        };
+      }
+
+      function dedupeStrings(arr) {
+        const seen = new Set();
+        return arr.filter((s) => {
+          if (!s || seen.has(s)) return false;
+          seen.add(s);
+          return true;
+        });
+      }
+
       function getActiveKit() {
-        return OCCASION_KITS[gift.caseType] || OCCASION_KITS.museum;
+        const base = OCCASION_KITS[gift.caseType] || OCCASION_KITS.museum;
+        const caseExtra = EXTRA_SENTENCES_BY_CASE[gift.caseType] || {};
+        const recExtra = getRecipientExtraSentences();
+        const combinedSparks = []
+          .concat(base.letterSparks || [])
+          .concat(caseExtra.letterSparks || [])
+          .concat(recExtra.letterSparks || []);
+        return Object.assign({}, base, {
+          openingPresets: dedupeStrings([].concat(base.openingPresets || [], caseExtra.openingPresets || [], recExtra.openingPresets || [])),
+          reasonPresets: dedupeStrings([].concat(base.reasonPresets || [], caseExtra.reasonPresets || [], recExtra.reasonPresets || [])),
+          promisePresets: dedupeStrings([].concat(base.promisePresets || [], caseExtra.promisePresets || [])),
+          letterSparks: combinedSparks
+        });
       }
 
       const OCCASION_GAMES = {
@@ -2473,6 +2722,7 @@
         masterGain: null,
         compressor: null,
         inputNode: null,
+        customAudio: null,
         muted: false,
         loopId: null,
         step: 0,
@@ -2528,7 +2778,8 @@
         },
 
         pauseForBackground() {
-          const wasAmbient = !!(this.loopId && !this.muted && mode === 'visitor' && gift.musicEnabled);
+          const isCustomPlaying = !!(this.customAudio && !this.customAudio.paused);
+          const wasAmbient = !!((this.loopId || isCustomPlaying) && !this.muted && mode === 'visitor' && gift.musicEnabled);
           this.wasPlayingBeforeHide = wasAmbient;
           this.lastTrackBeforeHide = this.activeTrack || gift.musicTrack;
           this.stopAmbient();
@@ -2786,9 +3037,31 @@
           if (document.hidden) return;
           if (this.muted && !isPreview) return;
           if (!isPreview && !gift.musicEnabled) return;
+          const chosenTrack = trackId || gift.musicTrack;
+          if (chosenTrack === 'custom' && gift.customSongSrc) {
+            this.bindLifecycle();
+            try {
+              if (!this.customAudio) {
+                this.customAudio = new Audio();
+                this.customAudio.loop = true;
+                this.customAudio.preload = 'auto';
+              }
+              if (this.customAudio.src !== gift.customSongSrc) {
+                this.customAudio.src = gift.customSongSrc;
+              }
+              this.customAudio.volume = this.muted && !isPreview ? 0 : 0.92;
+              this.customAudio.currentTime = 0;
+              this.activeTrack = 'custom';
+              const playPromise = this.customAudio.play();
+              if (playPromise && typeof playPromise.catch === 'function') {
+                playPromise.catch(() => {});
+              }
+              return;
+            } catch (e) {}
+          }
           this.ensure();
-          const seq = this.getTrackSequence(trackId || gift.musicTrack);
-          this.activeTrack = trackId || gift.musicTrack;
+          const seq = this.getTrackSequence(chosenTrack);
+          this.activeTrack = chosenTrack;
           this.step = 0;
 
           const playNext = () => {
@@ -2813,6 +3086,11 @@
           if (this.loopId) {
             clearInterval(this.loopId);
             this.loopId = null;
+          }
+          if (this.customAudio) {
+            try {
+              this.customAudio.pause();
+            } catch (e) {}
           }
           this.activeTrack = null;
         },
@@ -3332,11 +3610,11 @@
       }
 
       const SHARE_KEY_SHORT = {
-        caseType: 'c', recipientType: 'rt', musicTrack: 'mt', herName: 'h', yourName: 'y',
+        caseType: 'c', recipientType: 'rt', customRecipient: 'cr', musicTrack: 'mt', herName: 'h', yourName: 'y',
         turningAge: 'a', cakeFlavor: 'cf', nickname: 'n', birthdayDay: 'bd', birthdayMonth: 'bm',
         apologyLine: 'al', newYearNum: 'ny', festivalName: 'fn', proposalQuestion: 'pq',
         openingLine: 'ol', occasion: 'oc', relation: 'rl', theme: 'th', startDate: 'sd',
-        pin: 'pi', pinHint: 'ph', musicEnabled: 'me', waxSeal: 'ws', sticker: 'st',
+        pin: 'pi', pinHint: 'ph', musicEnabled: 'me', customSongSrc: 'cu', customSongName: 'cn', waxSeal: 'ws', sticker: 'st',
         letter: 'lt', reasons: 'rs', promises: 'pr', puzzlePhotoId: 'pz'
       };
       const SHARE_KEY_LONG = Object.keys(SHARE_KEY_SHORT).reduce((acc, k) => {
@@ -3474,10 +3752,15 @@
         const payload = {};
         Object.keys(DEFAULT_STATE).forEach((k) => {
           if (k === 'photos') return;
+          if (k === 'customSongSrc' && typeof gift[k] === 'string' && gift[k].startsWith('data:')) return;
+          if (k === 'customSongName' && typeof gift.customSongSrc === 'string' && gift.customSongSrc.startsWith('data:')) return;
           if (JSON.stringify(gift[k]) !== JSON.stringify(DEFAULT_STATE[k])) {
             payload[SHARE_KEY_SHORT[k] || k] = gift[k];
           }
         });
+        if (payload.mt === 'custom' && !payload.cu) {
+          delete payload.mt;
+        }
         if (photosDiffer) {
           payload.P = packedPhotos;
         }
@@ -4234,25 +4517,34 @@ ${linkToInclude}` : getSweetInviteLine();
                 }).join('')}
               </div>
 
-              <div>
-                <div class="text-xs font-semibold uppercase tracking-wider text-muted mb-2">Who are you making this for?</div>
-                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+              <div class="space-y-2.5">
+                <div class="text-xs font-semibold uppercase tracking-wider text-muted">Who are you making this for?</div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
                   ${[
                     { id: 'her', label: '💕 For Her' },
                     { id: 'him', label: '💙 For Him' },
                     { id: 'them', label: '✨ For Partner' },
                     { id: 'friend', label: '👯 For Friend' },
-                    { id: 'sister', label: '🎀 For Sister' }
+                    { id: 'sister', label: '🎀 For Sister' },
+                    { id: 'custom', label: '✏️ Custom' }
                   ]
                     .map(
                       (r) => `<button type="button" data-recipient-pick="${r.id}" class="recipient-pick chip py-2.5 px-3 rounded-xl text-xs sm:text-sm font-medium text-center ${
-                        r.id === 'sister' ? 'col-span-2 sm:col-span-1 ' : ''
-                      }${
                         gift.recipientType === r.id ? 'active' : ''
                       }">${r.label}</button>`
                     )
                     .join('')}
                 </div>
+                ${
+                  gift.recipientType === 'custom'
+                    ? `
+                      <div class="pt-1">
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5" for="inp-custom-recipient">Edit who you’re making this for</label>
+                        <input id="inp-custom-recipient" type="text" autocomplete="off" maxlength="32" value="${escapeHtml(gift.customRecipient || '')}" placeholder="e.g. Mom, Dad, Brother, Bestie, Crush, Teacher…" class="input-field w-full px-4 py-3 rounded-xl text-sm" />
+                      </div>
+                    `
+                    : ''
+                }
               </div>
 
               <div class="grid sm:grid-cols-2 gap-4">
@@ -4683,9 +4975,50 @@ ${linkToInclude}` : getSweetInviteLine();
                 </div>
               </div>
 
+              <div class="elevated-box rounded-2xl p-4 sm:p-5 space-y-3.5 border" style="border-color: ${gift.musicTrack === 'custom' && gift.customSongSrc ? 'var(--gold)' : 'var(--border)'};">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="font-semibold text-sm">🎵 Select Your Own Song</div>
+                    <div class="text-xs text-muted mt-0.5">Pick an audio file from your phone/laptop or paste a direct audio link (.mp3, .wav, .m4a).</div>
+                  </div>
+                  ${gift.musicTrack === 'custom' && gift.customSongSrc ? `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider" style="background: var(--accent-soft); color: var(--accent);">Active</span>` : ''}
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                  <label for="inp-custom-song-file" class="btn-primary px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold cursor-pointer inline-flex items-center gap-1.5">
+                    <span>📁</span><span>Choose Song from Device</span>
+                  </label>
+                  <input id="inp-custom-song-file" type="file" accept="audio/*" class="hidden" />
+                  ${
+                    gift.customSongSrc
+                      ? `
+                        <button type="button" id="btn-preview-custom-song" class="btn-ghost px-3.5 py-2.5 rounded-full text-xs sm:text-sm font-medium">
+                          ${previewingTrackId === 'custom' ? '⏹ Stop Preview' : '▶ Preview Song'}
+                        </button>
+                        <button type="button" id="btn-clear-custom-song" class="btn-ghost px-3 py-2.5 rounded-full text-xs font-medium text-muted">
+                          ✕ Remove
+                        </button>
+                      `
+                      : ''
+                  }
+                </div>
+
+                ${
+                  gift.customSongSrc
+                    ? `<div class="rounded-xl px-3.5 py-2 text-xs font-medium flex items-center gap-2 border" style="background: var(--bg-main); border-color: var(--gold);"><span class="text-gold">🎶</span><span class="truncate">${escapeHtml(gift.customSongName || 'Selected Song')}</span></div>`
+                    : ''
+                }
+
+                <div>
+                  <label class="block text-[11px] font-semibold uppercase tracking-wider text-muted mb-1" for="inp-custom-song-url">Or paste a direct audio URL (works in short links too)</label>
+                  <input id="inp-custom-song-url" type="url" autocomplete="off" value="${escapeHtml(gift.customSongSrc && gift.customSongSrc.startsWith('http') ? gift.customSongSrc : '')}" placeholder="https://example.com/song.mp3" class="input-field w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm" />
+                </div>
+                <p class="text-[11px] text-muted leading-relaxed">Tip: Songs uploaded from your device play in Preview and inside <strong>Download Free Gift (.html)</strong>. For short share links, paste a direct audio URL or pick a built-in melody above.</p>
+              </div>
+
               <div class="elevated-box rounded-2xl p-4 sm:p-5 space-y-4">
                 <div>
-                  <div class="font-semibold text-sm">🔐 Optional 4-digit secret PIN</div>
+                  <div class="font-semibold text-sm">🔐 Optional 4-digit secret PIN (asked first before starting)</div>
                   <div class="text-xs text-muted mt-0.5">Add a date only ${getPronouns().subj} know${getPronouns().verbS} (like 1406). Leave blank to walk straight in.</div>
                 </div>
                 <div class="grid sm:grid-cols-2 gap-3">
@@ -4895,7 +5228,7 @@ ${linkToInclude}` : getSweetInviteLine();
 
         // STAGE 0: RIBBON + OPTIONAL PIN
         if (visitorStage === 0) {
-          if (ribbonPulled && !pinUnlocked) {
+          if (!pinUnlocked) {
             return `
               <div class="glass-card gold-frame rounded-3xl p-7 text-center space-y-5">
                 <div class="text-3xl">🔐</div>
@@ -6638,15 +6971,44 @@ ${linkToInclude}` : getSweetInviteLine();
             const r = el.getAttribute('data-recipient-pick');
             if (!r) return;
             gift.recipientType = r;
-            const rels = getRelationsList();
-            gift.relation = rels[0].label;
-            if (gift.occasion === "Girlfriend's Day" || gift.occasion === "Boyfriend's Day" || gift.occasion === "Partner's Day" || gift.occasion === "Friendship Day" || gift.occasion === "Sister's Day") {
+            if (r === 'custom') {
+              gift.relation = (gift.customRecipient || '').trim() || 'Someone special';
+            } else {
+              const rels = getRelationsList();
+              gift.relation = rels[0].label;
+            }
+            if (gift.occasion === "Girlfriend's Day" || gift.occasion === "Boyfriend's Day" || gift.occasion === "Partner's Day" || gift.occasion === "Friendship Day" || gift.occasion === "Sister's Day" || gift.occasion === 'Special Day') {
               gift.occasion = getPronouns().dayLabel;
             }
             saveDraft();
             renderFull();
+            if (r === 'custom') {
+              setTimeout(() => {
+                const ci = document.getElementById('inp-custom-recipient');
+                if (ci) ci.focus();
+              }, 60);
+            }
           });
         });
+
+        if (byId('inp-custom-recipient')) {
+          byId('inp-custom-recipient').addEventListener('input', (e) => {
+            gift.customRecipient = e.target.value;
+            const trimmed = gift.customRecipient.trim();
+            gift.relation = trimmed || 'Someone special';
+            const heroNameEl = byId('hero-her-name');
+            if (heroNameEl && !(gift.herName && gift.herName.trim())) {
+              heroNameEl.textContent = trimmed || 'someone special';
+            }
+            const nameLabel = document.querySelector('label[for="inp-her-name"]');
+            if (nameLabel && gift.caseType !== 'birthday') {
+              nameLabel.textContent = `${getPronouns().Poss} name`;
+            }
+            const nameInp = byId('inp-her-name');
+            if (nameInp) nameInp.placeholder = getPronouns().placeholder;
+            saveDraft();
+          });
+        }
 
         document.querySelectorAll('.case-pick').forEach((el) => {
           el.addEventListener('click', () => {
@@ -6953,6 +7315,81 @@ ${linkToInclude}` : getSweetInviteLine();
             if (!gift.musicEnabled) { SoundEngine.stopAmbient(); previewingTrackId = null; }
             saveDraft();
             renderFull();
+          });
+        }
+        const songFileInp = byId('inp-custom-song-file');
+        if (songFileInp) {
+          songFileInp.addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            if (file.size > 12 * 1024 * 1024) {
+              showToast('Please pick an audio file under 12 MB.');
+              return;
+            }
+            const reader = new FileReader();
+            reader.onload = () => {
+              gift.customSongSrc = String(reader.result || '');
+              gift.customSongName = file.name.replace(/\.[^.]+$/, '');
+              gift.musicTrack = 'custom';
+              gift.musicEnabled = true;
+              SoundEngine.stopAmbient();
+              previewingTrackId = null;
+              saveDraft();
+              renderFull();
+              showToast(`Song selected: ${gift.customSongName} 🎵`);
+            };
+            reader.onerror = () => showToast('Could not read audio file.');
+            reader.readAsDataURL(file);
+          });
+        }
+        const songUrlInp = byId('inp-custom-song-url');
+        if (songUrlInp) {
+          songUrlInp.addEventListener('change', (e) => {
+            const val = (e.target.value || '').trim();
+            if (!val) return;
+            if (!/^https?:\/\//i.test(val)) {
+              showToast('Please paste a valid https:// audio link.');
+              return;
+            }
+            gift.customSongSrc = val;
+            gift.customSongName = val.split('/').pop().split('?')[0] || 'Custom Audio Link';
+            gift.musicTrack = 'custom';
+            gift.musicEnabled = true;
+            SoundEngine.stopAmbient();
+            previewingTrackId = null;
+            saveDraft();
+            renderFull();
+            showToast('Custom audio link selected! 🎵');
+          });
+        }
+        if (byId('btn-preview-custom-song')) {
+          byId('btn-preview-custom-song').addEventListener('click', () => {
+            if (previewingTrackId === 'custom') {
+              SoundEngine.stopAmbient();
+              previewingTrackId = null;
+            } else {
+              previewingTrackId = 'custom';
+              gift.musicTrack = 'custom';
+              gift.musicEnabled = true;
+              SoundEngine.muted = false;
+              SoundEngine.startTrack('custom', true);
+            }
+            renderFull();
+          });
+        }
+        if (byId('btn-clear-custom-song')) {
+          byId('btn-clear-custom-song').addEventListener('click', () => {
+            SoundEngine.stopAmbient();
+            previewingTrackId = null;
+            gift.customSongSrc = '';
+            gift.customSongName = '';
+            if (gift.musicTrack === 'custom') {
+              const caseObj = CASE_EXPERIENCES.find((c) => c.id === gift.caseType) || CASE_EXPERIENCES[0];
+              gift.musicTrack = caseObj.defaultTrack || 'romantic';
+            }
+            saveDraft();
+            renderFull();
+            showToast('Custom song removed.');
           });
         }
         const pinInp = byId('inp-pin');
@@ -7351,7 +7788,8 @@ ${linkToInclude}` : getSweetInviteLine();
                 if (pinEntry === gift.pin) {
                   pinUnlocked = true;
                   SoundEngine.playChord([523.25, 659.25, 783.99]);
-                  goToVisitorStage(1);
+                  showToast('Unlocked! Ready to begin ✨');
+                  renderVisitorStageIntoSlot();
                 } else {
                   updatePinDots(true);
                   pinEntry = '';
@@ -7359,13 +7797,14 @@ ${linkToInclude}` : getSweetInviteLine();
                 }
               } else if (pinEntry.length < 4) {
                 pinEntry += k;
-                SoundEngine.playChime(587.33, 0.16, 0.04);
+                SoundEngine.playChime(587.33, 0.16, 0.12);
                 updatePinDots(false);
                 if (pinEntry.length === 4) {
                   if (pinEntry === gift.pin) {
                     pinUnlocked = true;
                     SoundEngine.playChord([523.25, 659.25, 783.99]);
-                    setTimeout(() => goToVisitorStage(1), 220);
+                    showToast('Unlocked! Ready to begin ✨');
+                    setTimeout(() => renderVisitorStageIntoSlot(), 220);
                   } else {
                     updatePinDots(true);
                     setTimeout(() => { pinEntry = ''; updatePinDots(false); }, 480);
